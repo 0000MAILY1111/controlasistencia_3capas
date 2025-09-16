@@ -1,63 +1,39 @@
 {
-  "name": "iglesia",
+  "name": "controlasistencia_3capas",
   "version": "1.0.0",
-  "description": "\"# iglesia-\" \r \"# iglesia\"",
-  "main": "index.js",
+  "description": "[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)\r [![TypeScript](https://img.shields.io/badge/TypeScript-5.1-blue.svg)](https://www.typescriptlang.org/)\r [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-blue.svg)](https://www.postgresql.org/)\r [![Express.js](https://img.shields.io/badge/Express.js-4.18-lightgrey.svg)](https://expressjs.com/)\r [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)",
+  "main": "jest.config.js",
   "scripts": {
-    "dev": "nodemon --exec ts-node src/index.ts ",
-    "dev:api": "nodemon --exec ts-node src/index.ts --api "
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0000MAILY1111/controlasistencia_3capas.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/0000MAILY1111/controlasistencia_3capas/issues"
+  },
+  "homepage": "https://github.com/0000MAILY1111/controlasistencia_3capas#readme",
   "dependencies": {
-    "@types/jspdf": "^2.0.0",
-    "axios": "^1.8.4",
-    "bcrypt": "^5.1.1",
-    "bcryptjs": "^3.0.2",
-    "chart.js": "^4.4.9",
     "colors": "^1.4.0",
-    "compression": "^1.8.1",
     "cors": "^2.8.5",
-    "dotenv": "^16.6.1",
-    "ejs": "^3.1.10",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.1.0",
-    "express-validator": "^7.2.1",
-    "helmet": "^8.1.0",
-    "joi": "^18.0.1",
-    "jsonwebtoken": "^9.0.2",
-    "jspdf": "^3.0.1",
-    "moment": "^2.30.1",
-    "mongoose": "^8.13.2",
-    "morgan": "^1.10.1",
-    "nodemailer": "^6.10.0",
-    "pg": "^8.16.3",
-    "qrcode": "^1.5.4",
-    "uuid": "^13.0.0"
+    "dotenv": "^17.2.2",
+    "express": "^4.18.2",
+    "pg": "^8.16.3"
   },
   "devDependencies": {
-    "@types/bcrypt": "^5.0.2",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/chart.js": "^2.9.41",
-    "@types/compression": "^1.8.1",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.3",
-    "@types/jest": "^30.0.0",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/morgan": "^1.9.10",
-    "@types/node": "^24.5.0",
-    "@types/nodemailer": "^6.4.17",
-    "@types/pg": "^8.15.5",
-    "@types/qrcode": "^1.5.5",
-    "@types/supertest": "^6.0.3",
-    "@types/uuid": "^10.0.0",
-    "concurrently": "^9.2.1",
-    "jest": "^30.1.3",
-    "nodemon": "^3.1.10",
-    "rimraf": "^6.0.1",
-    "supertest": "^7.1.4",
+    "@types/colors": "^1.2.1",
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.17",
+    "@types/node": "^20.4.9",
+    "@types/pg": "^8.10.2",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.2"
+    "typescript": "^5.1.6"
   }
 }
