@@ -1,17 +1,12 @@
-export class Materia extends EntidadBase {
-    public nombreMateria: string;
-    public numeroCreditos: number;
-    public estado: EstadoMateria;
+export class Materia {
+    public id: number;
+    public nombre: string;
 
     constructor(
         id: number,
-        nombreMateria: string,
-        numeroCreditos: number,
-        estado: EstadoMateria = EstadoMateria.ACTIVO
+        nombre: string
     ) {
-        super(id);
-        this.nombreMateria = nombreMateria;
-        this.numeroCreditos = numeroCreditos;
-        this.estado = estado;
+        this.id = id;
+        this.nombre = nombre;
     }
 }

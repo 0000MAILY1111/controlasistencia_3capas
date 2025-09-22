@@ -1,25 +1,16 @@
-export class Docente extends EntidadBase {
-    public codigoDocente: string;
+export class Docente   {
+    public codigo: number;
     public nombre: string;
     public correo: string;
-    public especialidad: string;
-    public telefono?: string;
-    public estado: EstadoDocente;
 
     constructor(
-        id: number,
-        codigoDocente: string,
+        codigo: number,
         nombre: string,
-        correo: string,
-        especialidad: string,
-        telefono?: string
+        correo: string
     ) {
-        super(id);
-        this.codigoDocente = codigoDocente;
+        this.codigo = codigo;
         this.nombre = nombre;
         this.correo = correo;
-        this.especialidad = especialidad;
-        this.telefono = telefono;
-        this.estado = EstadoDocente.ACTIVO;
     }
+  
 }

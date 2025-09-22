@@ -1,22 +1,13 @@
-export class Grupo extends EntidadBase {
-    public materiaId: number;
-    public nombreGrupo: string;
-    public semestre: number;
-    public gestion: number;
-    public estado: EstadoGrupo;
+export class Grupo   {
+    public id: number;
+    public nombre: string;
 
     constructor(
         id: number,
-        materiaId: number,
-        nombreGrupo: string,
-        semestre: number,
-        gestion: number
+        nombre: string
     ) {
-        super(id);
-        this.materiaId = materiaId;
-        this.nombreGrupo = nombreGrupo;
-        this.semestre = semestre;
-        this.gestion = gestion;
-        this.estado = EstadoGrupo.ACTIVO;
+        this.id = id;
+        this.nombre = nombre;
     }
+  
 }

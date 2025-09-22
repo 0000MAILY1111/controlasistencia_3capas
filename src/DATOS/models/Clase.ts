@@ -1,36 +1,27 @@
-export class Clase extends EntidadBase {
-    public grupoId: number;
-    public docenteId: number;
-    public fechaClase: Date;
-    public horaInicio: string;
-    public horaFin: string;
-    public qrCodigo?: string;
-    public qrExpiracion?: Date;
-    public tema?: string;
-    public observaciones?: string;
-    public estado: EstadoClase;
+export class Clase  {
+    public id: number;
+    public fecha: Date;
+    public horaInicio: string
+    public horaFin: string
+    public estado: boolean;
 
     constructor(
         id: number,
-        grupoId: number,
-        docenteId: number,
         fechaClase: Date,
         horaInicio: string,
         horaFin: string,
-        tema?: string
+        estado: boolean = true
+        
     ) {
-        super(id);
-        this.grupoId = grupoId;
-        this.docenteId = docenteId;
-        this.fechaClase = fechaClase;
+        this.id = id;
+        this.fecha = fechaClase;
         this.horaInicio = horaInicio;
         this.horaFin = horaFin;
-        this.tema = tema;
-        this.estado = EstadoClase.PROGRAMADA;
+        this.estado = true; 
     }
 
-    public generarCodigoQR(): void {
-        this.qrCodigo = `QR_${this.id}_${Date.now()}`;
-        this.qrExpiracion = new Date(Date.now() + (15 * 60 * 1000)); // 15 minutos
+    public finalizarClase(): void {
+        this.estado = false;
     }
+
 }

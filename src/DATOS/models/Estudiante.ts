@@ -1,33 +1,19 @@
-export class Estudiante extends EntidadBase {
-    public registro: string;
+export class Estudiante {
+    public registro: number;
+    public apellido_paterno: string;
+    public apellido_materno: string;
     public nombre: string;
-    public apellidoPaterno: string;
-    public apellidoMaterno?: string;
-    public correo?: string;
-    public telefono?: string;
-    public fechaIngreso: Date;
-    public estado: EstadoEstudiante;
 
     constructor(
-        id: number,
-        registro: string,
-        nombre: string,
-        apellidoPaterno: string,
-        fechaIngreso: Date,
-        apellidoMaterno?: string,
-        correo?: string
+        registro: number,
+        apellido_paterno: string,
+        apellido_materno: string,
+        nombre: string
     ) {
-        super(id);
         this.registro = registro;
+        this.apellido_paterno = apellido_paterno;
+        this.apellido_materno = apellido_materno;
         this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
-        this.correo = correo;
-        this.fechaIngreso = fechaIngreso;
-        this.estado = EstadoEstudiante.ACTIVO;
     }
 
-    public obtenerNombreCompleto(): string {
-        return `${this.nombre} ${this.apellidoPaterno} ${this.apellidoMaterno || ''}`.trim();
-    }
 }

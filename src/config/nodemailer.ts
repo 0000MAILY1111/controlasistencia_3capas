@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer'
+/*import nodemailer from 'nodemailer'
 
 const config = () => {
     return {
@@ -13,3 +13,4 @@ const config = () => {
 
 export const transporter = nodemailer.createTransport(config());
 
+*/

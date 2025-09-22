@@ -1,31 +1,27 @@
-export class Asistencia extends EntidadBase {
+export class Asistencia  {
     public claseId: number;
     public estudianteId: number;
     public fechaRegistro: Date;
     public horaRegistro: string;
-    public metodoRegistro: MetodoRegistro;
-    public estadoVerificado: boolean;
-    public ipRegistro?: string;
-    public latitud?: number;
-    public longitud?: number;
-    public observaciones?: string;
+    public qr_verificado?: string;
 
     constructor(
         id: number,
         claseId: number,
         estudianteId: number,
-        metodoRegistro: MetodoRegistro = MetodoRegistro.QR
+        qr_verificado?: string
     ) {
-        super(id);
         this.claseId = claseId;
         this.estudianteId = estudianteId;
         this.fechaRegistro = new Date();
-        this.horaRegistro = new Date().toTimeString().slice(0, 8);
-        this.metodoRegistro = metodoRegistro;
-        this.estadoVerificado = false;
+        this.horaRegistro = this.formatearHora(this.fechaRegistro);
+        this.qr_verificado = qr_verificado;
     }
 
-    public verificarAsistencia(): void {
-        this.estadoVerificado = true;
+    private formatearHora(fecha: Date): string {
+        const horas = fecha.getHours().toString().padStart(2, '0');
+        const minutos = fecha.getMinutes().toString().padStart(2, '0');
+        const segundos = fecha.getSeconds().toString().padStart(2, '0');
+        return `${horas}:${minutos}:${segundos}`;
     }
 }

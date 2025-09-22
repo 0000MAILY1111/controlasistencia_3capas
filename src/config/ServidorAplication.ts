@@ -55,7 +55,7 @@ export class ServidorAplicacion {
             next();
         });
 
-        console.log('✅ Middleware configurado');
+        console.log(' Middleware configurado');
     }
 
     private configurarRutas(): void {
@@ -95,7 +95,7 @@ export class ServidorAplicacion {
                     <meta charset="utf-8">
                 </head>
                 <body>
-                    <h1>🎓 Gestión de Materias</h1>
+                    <h1>Gestión de Materias</h1>
                     <p>Módulo en construcción - Arquitectura 3 Capas</p>
                     <a href="/">← Volver al inicio</a>
                 </body>
@@ -134,18 +134,18 @@ export class ServidorAplicacion {
             });
         });
 
-        console.log('✅ Rutas básicas configuradas');
+        console.log('Rutas básicas configuradas');
     }
 
     private iniciarServidor(): void {
         this.app.listen(this.puerto, () => {
-            console.log('🚀 ================================');
-            console.log('🎓 Sistema de Asistencia QR');
-            console.log(`🌐 URL: http://localhost:${this.puerto}`);
-            console.log(`🏗️  Arquitectura: 3 Capas`);
-            console.log(`🗄️  Base de Datos: PostgreSQL`);
-            console.log(`📊 Estado: Funcionando`);
-            console.log('🚀 ================================');
+            console.log(' ================================');
+            console.log(' Sistema de Asistencia QR');
+            console.log(` URL: http://localhost:${this.puerto}`);
+            console.log(`  Arquitectura: 3 Capas`);
+            console.log(`  Base de Datos: PostgreSQL`);
+            console.log(` Estado: Funcionando`);
+            console.log(' ================================');
         });
     }
 
