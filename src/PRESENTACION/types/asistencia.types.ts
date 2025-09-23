@@ -1,15 +1,31 @@
+export interface IMateria {
+    id: number;
+    nombre: string;
+}
+
 export interface IClase {
     id: number;
-    materia: string;
-    fecha: string;
+    nombre: string;
+    materia: IMateria;
+    fecha: Date;
+    horaInicio: string;
+    horaFin: string;
 }
 
 export interface IAsistencia {
-    nombreEstudiante: string;
-    fechaRegistro: string;
-    horaRegistro: string;
-    nombreClase: string;
-    qrVerificado: string;
+    id: number;
+    estudianteId: number;
+    claseId: number;
+    fecha: Date;
+    estado: 'Presente' | 'Ausente';
+}
+
+export interface IEstudiante {
+    id: number;
+    nombre: string;
+    apellido: string;
+    codigo: string;
+    email: string;
 }
 
 export interface IRegistroAsistencia {
