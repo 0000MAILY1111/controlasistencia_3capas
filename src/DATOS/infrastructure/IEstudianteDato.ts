@@ -1,8 +1,7 @@
 
-
-import { Asistencia } from 'DATOS/Asistencia';
-import { Estudiante } from 'DATOS/Estudiante';
 // src/dominio/repositorios/IEstudianteRepositorio.ts
+
+import { Estudiante } from "../Estudiante";
 
 
 export interface IEstudianteRepositorio {

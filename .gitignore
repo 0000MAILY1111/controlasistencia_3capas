@@ -1,56 +1,313 @@
+# ===================================
+# DEPENDENCIAS Y PAQUETES
+# ===================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 package-lock.json
 yarn.lock
+pnpm-lock.yaml
 
-# Archivos de entorno (variables sensibles)
+# ===================================
+# VARIABLES DE ENTORNO Y SEGURIDAD
+# ===================================
 .env
 .env.local
 .env.development
 .env.production
 .env.test
+.env.*.local
+.env.staging
 
-# TypeScript (Archivos compilados)
+# Archivos de configuración sensibles
+config/production.js
+config/staging.js
+secrets.json
+private-key.json
+service-account-key.json
+firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Certificados y claves
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+ssl/
+certificates/
+keys/
+
+# JWT y tokens
+*.jwt
+token.txt
+refresh-token.txt
+
+# ===================================
+# TYPESCRIPT COMPILACIÓN
+# ===================================
 dist/
 build/
 *.tsbuildinfo
+*.d.ts.map
+lib/
+esm/
+types/
 
-# Logs y errores
+# TypeScript caché
+.tscache/
+
+# ===================================
+# VITE CONFIGURACIONES
+# ===================================
+# Vite build output
+dist-vite/
+.vite/
+*.local
+
+# Vite caché
+node_modules/.vite/
+
+# ===================================
+# TAILWIND CSS
+# ===================================
+# Tailwind build output
+tailwind.output.css
+dist/css/
+build/css/
+
+# ===================================
+# BASES DE DATOS
+# ===================================
+# SQLite
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# MongoDB dumps
+*.dump
+dumps/
+
+# PostgreSQL
+*.sql.backup
+pg_dump_*
+
+# Database migrations backup
+migrations/backup/
+
+# Database seeds (si contienen datos sensibles)
+seeds/production/
+seeds/staging/
+
+# ===================================
+# SERVICIOS EXTERNOS
+# ===================================
+# QR Code generators cache
+qr-cache/
+temp-qr/
+*.qr.png
+
+# Scanner configurations
+scanner-config/
+barcode-cache/
+
+# API Keys y configuraciones externas
+external-apis/
+third-party-configs/
+webhook-configs/
+
+# OAuth configurations
+oauth-config.json
+client-secrets.json
+
+# ===================================
+# DEPLOYMENT Y SERVIDORES
+# ===================================
+# Docker
+docker-compose.override.yml
+docker-compose.production.yml
+docker-compose.staging.yml
+.dockerignore.local
+Dockerfile.prod
+Dockerfile.staging
+
+# Kubernetes
+k8s-secrets/
+*.k8s.yml
+kustomization.yaml
+
+# Serverless
+.serverless/
+serverless-config.yml
+
+# Nginx configuraciones
+nginx.conf.local
+sites-available/
+sites-enabled/
+
+# Apache configuraciones
+.htaccess.local
+httpd.conf.local
+
+# PM2 logs y configuraciones
+pm2.config.js
+ecosystem.config.production.js
+
+# ===================================
+# LOGS Y ERRORES
+# ===================================
 logs/
 *.log
-logs/*.log
-npm-debug.log
-yarn-debug.log
-yarn-error.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 debug.log
 error.log
+access.log
+combined.log
 
-# Configuración de editores y sistemas
+# Log rotations
+*.log.1
+*.log.2
+*.log.gz
+
+# ===================================
+# TESTING Y COBERTURA
+# ===================================
+coverage/
+.coverage/
+jest/
+*.spec.js
+*.test.js
+.nyc_output/
+junit.xml
+test-results/
+e2e-results/
+
+# Jest cache
+.jest/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ===================================
+# EDITORES Y SISTEMAS
+# ===================================
+# Windows
 Thumbs.db
+Desktop.ini
+
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.fuse_hidden*
+
+# IDEs
 .idea/
-.vscode/
+.vscode/settings.json
+.vscode/launch.json
 *.swp
+*.swo
+*~
 
-# Archivos de testing y cobertura
-coverage/
-jest/
-*.spec.js
-*.test.js
-.nyc_output/
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
 
-# Archivos de testing y cobertura
-coverage/
-jest/
-*.spec.js
-*.test.js
-.nyc_output/
-
-# Archivos de caché
+# ===================================
+# CACHÉ Y TEMPORALES
+# ===================================
 .cache/
+.temp/
+.tmp/
+temp/
+tmp/
 
-# Docker 
-docker-compose.override.yml
+# npm cache
+.npm/
 
+# ESLint cache
+.eslintcache
+
+# Prettier cache
+.prettiercache
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# ===================================
+# MONITOREO Y ANALYTICS
+# ===================================
+# New Relic
+newrelic_agent.log
+newrelic.js.backup
+
+# Sentry
+.sentryclirc
+sentry.properties
+
+# Analytics
+analytics-config.json
+tracking-config.json
+
+# ===================================
+# ARCHIVOS DE RESPALDO
+# ===================================
+*.backup
+*.bak
+*.old
+*.orig
+*.save
+*~
+
+# ===================================
+# ARCHIVOS ESPECÍFICOS DE PROYECTO
+# ===================================
+# Uploads de usuarios
+uploads/
+public/uploads/
+static/uploads/
+
+# Archivos generados dinámicamente
+generated/
+auto-generated/
+
+# Reportes
+reports/
+*.report.html
+*.report.json
+
+# ===================================
+# CONTENIDO ESTÁTICO COMPILADO
+# ===================================
+# Assets optimizados
+assets/dist/
+public/dist/
+static/dist/
+
+# Mapas de source
+*.map
+!tsconfig.json.map
+
+# ===================================
+# CONFIGURACIONES LOCALES
+# ===================================
+# Configuraciones específicas del desarrollador
+.local/
+local.config.js
+local.settings.json
+
+# Override configurations
+config.override.json
+settings.override.json

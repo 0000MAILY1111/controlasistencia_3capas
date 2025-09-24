@@ -1,5 +1,5 @@
 import { Pool, PoolConfig } from 'pg';
-import colors from 'colors';
+
 import { exit } from 'process';
 
 export const connectDB = async (): Promise<Pool> => {
@@ -24,13 +24,10 @@ export const connectDB = async (): Promise<Pool> => {
         client.release();
         
         const url = `${config.host}:${config.port}`;
-        console.log(colors.cyan.bold(`PostgreSQL conectado en: ${url}`));
-        console.log(colors.green(`Base de datos: ${result.rows[0].current_database}`));
         
         return pool;
         
     } catch (error) {
-        console.log(colors.red.bold('Error al conectar PostgreSQL'));
         exit(1);
     }
 };

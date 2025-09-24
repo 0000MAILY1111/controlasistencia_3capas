@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control de Asistencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+
+        .navigation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .nav-card {
+            background: var(--light-color);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+
+        .nav-card i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .nav-card h3 {
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .nav-card p {
+            color: var(--secondary-color);
+            line-height: 1.6;
+        }
+
+        .nav-card.asistencia i { color: var(--success-color); }
+        .nav-card.asistencia:hover { border-color: var(--success-color); }
+
+        .nav-card.clases i { color: var(--warning-color); }
+        .nav-card.clases:hover { border-color: var(--warning-color); }
+
+        .nav-card.estudiantes i { color: var(--primary-color); }
+        .nav-card.estudiantes:hover { border-color: var(--primary-color); }
+
+        .nav-card.reportes i { color: var(--danger-color); }
+        .nav-card.reportes:hover { border-color: var(--danger-color); }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--light-color);
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .navigation-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .nav-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> Sistema de Control de Asistencia</h1>
+            <p>Gestiona las asistencias de tus estudiantes de manera eficiente</p>
+        </div>
+
+        <div class="navigation-grid">
+            <a href="/asistencia" class="nav-card asistencia">
+                <i class="fas fa-qrcode"></i>
+                <h3>Control de Asistencia</h3>
+                <p>Registra la asistencia de estudiantes usando códigos QR. Escanea y registra de forma rápida y precisa.</p>
+            </a>
+
+            <a href="/clases" class="nav-card clases">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3>Gestión de Clases</h3>
+                <p>Administra tus clases, horarios y materias. Crea, edita y organiza el calendario académico.</p>
+            </a>
+
+            <a href="/users" class="nav-card estudiantes">
+                <i class="fas fa-users"></i>
+                <h3>Estudiantes</h3>
+                <p>Gestiona la información de los estudiantes, perfiles y datos académicos del sistema.</p>
+            </a>
+
+            <a href="/events" class="nav-card reportes">
+                <i class="fas fa-chart-bar"></i>
+                <h3>Reportes</h3>
+                <p>Genera reportes de asistencia, estadísticas y análisis de participación estudiantil.</p>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-code"></i> Sistema desarrollado con arquitectura de 3 capas</p>
+        </div>
+    </div>
+</body>
+</html>

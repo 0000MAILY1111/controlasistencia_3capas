@@ -1,18 +1,15 @@
-import { Estudiante } from "DATOS/Estudiante";
-import { IEstudianteRepositorio } from "DATOS/infrastructure/IEstudianteDato";
-
-
+import { Estudiante } from "../../DATOS/Estudiante";
+import { IEstudianteRepositorio } from "../../DATOS/infrastructure/IEstudianteDato";
 
 export class EstudiantePresentacion {
- constructor(private estudianteRepo: IEstudianteRepositorio) {}
+ constructor(private estudianteDato: IEstudianteRepositorio ) {}
 
-    async todos(): Promise<Estudiante[]> {
-        return await this.estudianteRepo.obtenerTodos();
+    public async obtenerEstudiantes(): Promise<Estudiante[]> {
+        return this.estudianteDato.obtenerTodos();
     }
 
-    async porId(id: number): Promise<Estudiante | null> {
-        return await this.estudianteRepo.obtenerPorId(id);
+    public async obtenerEstudiantePorId(id: number): Promise<Estudiante | null> {
+        return this.estudianteDato.obtenerPorId(id);
     }
-
 
 }

@@ -1,4 +1,5 @@
-import { Asistencia } from "DATOS/Asistencia";
+import { Asistencia } from "../Asistencia";
+
 
 export interface IAsistenciaDato {
     guardar(asistencia: Asistencia): Promise<void>;

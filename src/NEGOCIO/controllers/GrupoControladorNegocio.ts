@@ -1,0 +1,227 @@
+import { Request, Response } from 'express';
+import { ServicioGrupo } from '../services/ServicioGrupo';
+import { ValidadorGrupo } from '../validators/ValidadorGrupo';
+
+export class GrupoControladorNegocio {
+    private servicioGrupo: ServicioGrupo;
+    private validador: ValidadorGrupo;
+
+    constructor() {
+        this.servicioGrupo = new ServicioGrupo();
+        this.validador = new ValidadorGrupo();
+    }
+
+    public obtenerTodosLosGrupos = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const resultado = await this.servicioGrupo.obtenerTodosLosGrupos();
+            
+            if (resultado.exito) {
+                res.status(200).json({
+                    exito: true,
+                    datos: resultado.datos,
+                    mensaje: resultado.mensaje
+                });
+            } else {
+                res.status(500).json({
+                    exito: false,
+                    mensaje: resultado.mensaje
+                });
+            }
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.obtenerTodosLosGrupos:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+
+    public obtenerGrupoPorId = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const { id } = req.params;
+            const grupoId = parseInt(id);
+
+            // Validar ID
+            const validacionId = this.validador.validarId(grupoId);
+            if (!validacionId.esValido) {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: validacionId.mensaje
+                });
+                return;
+            }
+
+            const resultado = await this.servicioGrupo.obtenerGrupoPorId(grupoId);
+            
+            if (resultado.exito && resultado.datos) {
+                res.status(200).json({
+                    exito: true,
+                    datos: resultado.datos,
+                    mensaje: resultado.mensaje
+                });
+            } else {
+                res.status(404).json({
+                    exito: false,
+                    mensaje: resultado.mensaje
+                });
+            }
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.obtenerGrupoPorId:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+
+    public crearGrupo = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const { nombre } = req.body;
+
+            // Validar datos de entrada
+            const validacionDatos = this.validador.validarDatosCreacion({ nombre });
+            if (!validacionDatos.esValido) {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: validacionDatos.mensaje
+                });
+                return;
+            }
+
+            const resultado = await this.servicioGrupo.crearGrupo({ nombre });
+            
+            if (resultado.exito) {
+                res.status(201).json({
+                    exito: true,
+                    datos: resultado.datos,
+                    mensaje: resultado.mensaje
+                });
+            } else {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: resultado.mensaje
+                });
+            }
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.crearGrupo:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+
+    public actualizarGrupo = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const { id } = req.params;
+            const { nombre } = req.body;
+            const grupoId = parseInt(id);
+
+            // Validar ID
+            const validacionId = this.validador.validarId(grupoId);
+            if (!validacionId.esValido) {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: validacionId.mensaje
+                });
+                return;
+            }
+
+            // Validar datos de actualización
+            const validacionDatos = this.validador.validarDatosActualizacion({ nombre });
+            if (!validacionDatos.esValido) {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: validacionDatos.mensaje
+                });
+                return;
+            }
+
+            const resultado = await this.servicioGrupo.actualizarGrupo(grupoId, { nombre });
+            
+            if (resultado.exito && resultado.datos) {
+                res.status(200).json({
+                    exito: true,
+                    datos: resultado.datos,
+                    mensaje: resultado.mensaje
+                });
+            } else {
+                res.status(404).json({
+                    exito: false,
+                    mensaje: resultado.mensaje
+                });
+            }
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.actualizarGrupo:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+
+    public eliminarGrupo = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const { id } = req.params;
+            const grupoId = parseInt(id);
+
+            // Validar ID
+            const validacionId = this.validador.validarId(grupoId);
+            if (!validacionId.esValido) {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: validacionId.mensaje
+                });
+                return;
+            }
+
+            const resultado = await this.servicioGrupo.eliminarGrupo(grupoId);
+            
+            if (resultado.exito) {
+                res.status(200).json({
+                    exito: true,
+                    mensaje: resultado.mensaje
+                });
+            } else {
+                res.status(404).json({
+                    exito: false,
+                    mensaje: resultado.mensaje
+                });
+            }
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.eliminarGrupo:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+
+    public buscarGrupos = async (req: Request, res: Response): Promise<void> => {
+        try {
+            const { nombre } = req.query;
+
+            if (!nombre || typeof nombre !== 'string') {
+                res.status(400).json({
+                    exito: false,
+                    mensaje: 'El parámetro "nombre" es requerido para la búsqueda'
+                });
+                return;
+            }
+
+            const resultado = await this.servicioGrupo.buscarGruposPorNombre(nombre);
+            
+            res.status(200).json({
+                exito: resultado.exito,
+                datos: resultado.datos,
+                mensaje: resultado.mensaje
+            });
+        } catch (error) {
+            console.error('Error en GrupoControladorNegocio.buscarGrupos:', error);
+            res.status(500).json({
+                exito: false,
+                mensaje: 'Error interno del servidor'
+            });
+        }
+    }
+}

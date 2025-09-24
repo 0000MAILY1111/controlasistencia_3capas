@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clases - Control de Asistencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .clase-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .seccion-formulario {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .seccion-formulario h2 {
+            color: var(--dark-color);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .formulario-clase {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row:last-of-type {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-grupo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-grupo label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-grupo input,
+        .form-grupo select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-grupo input:focus,
+        .form-grupo select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-acciones {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary, .btn-secondary, .btn-refresh {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-refresh {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-refresh:hover {
+            background: #138496;
+        }
+
+        .seccion-listado {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .seccion-listado h2 {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, var(--primary-color), #4a90e2);
+            color: white;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .tabla-container {
+            overflow-x: auto;
+        }
+
+        .tabla-clases {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla-clases th {
+            background: var(--light-color);
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark-color);
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .tabla-clases td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .fila-clase {
+            transition: all 0.2s ease;
+        }
+
+        .fila-clase:hover {
+            background-color: #f8f9fa;
+        }
+
+        .fila-clase.clase-hoy {
+            background-color: #e8f5e8;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .fila-clase.clase-pasada {
+            background-color: #f8f8f8;
+            opacity: 0.7;
+        }
+
+        .nombre-clase {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .materia-tag {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .horario {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+        }
+
+        .separador {
+            color: #666;
+        }
+
+        .duracion {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-hoy {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-pasada {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .acciones-grupo {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .btn-editar, .btn-eliminar {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-editar {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .btn-editar:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+        }
+
+        .btn-eliminar {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-eliminar:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            color: var(--secondary-color);
+        }
+
+        .no-data p {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .no-data small {
+            color: #999;
+        }
+
+        .mensaje {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 50px 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .mensaje.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .mensaje.exito {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .btn-cerrar {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .btn-cerrar:hover {
+            opacity: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .clase-container {
+                padding: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabla-clases {
+                font-size: 14px;
+            }
+            
+            .tabla-clases th,
+            .tabla-clases td {
+                padding: 10px 8px;
+            }
+            
+            .acciones-grupo {
+                flex-direction: column;
+                gap: 3px;
+            }
+
+            .btn-editar, .btn-eliminar {
+                width: 32px;
+                height: 32px;
+            }
+
+            .form-acciones {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root-clases">
+        <!-- El contenido se generará dinámicamente -->
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script type="module">
+        // Simulación de datos
+        const materias = [
+            { id: 1, nombre: 'Matemáticas' },
+            { id: 2, nombre: 'Física' },
+            { id: 3, nombre: 'Química' },
+            { id: 4, nombre: 'Historia' }
+        ];
+
+        let clases = [
+            {
+                id: 1,
+                nombre: 'Álgebra Lineal',
+                materia: { id: 1, nombre: 'Matemáticas' },
+                fecha: new Date(),
+                horaInicio: '08:00',
+                horaFin: '10:00'
+            },
+            {
+                id: 2,
+                nombre: 'Mecánica Clásica',
+                materia: { id: 2, nombre: 'Física' },
+                fecha: new Date(Date.now() + 86400000), 
+                horaInicio: '10:00',
+                horaFin: '12:00'
+            }
+        ];
+
+        class ClaseManager {
+            constructor() {
+                this.container = document.getElementById('root-clases');
+                this.claseSeleccionada = null;
+                this.render();
+            }
+
+            render() {
+                this.container.innerHTML = `
+                    <div class="clase-container">
+                        <h1><i class="fas fa-chalkboard-teacher"></i> Gestión de Clases</h1>
+                        ${this.renderFormulario()}
+                        ${this.renderListado()}
+                    </div>
+                `;
+                this.configurarEventos();
+            }
+
+            renderFormulario() {
+                const clase = this.claseSeleccionada;
+                const fechaFormateada = clase ? clase.fecha.toISOString().split('T')[0] : '';
+                
+                return `
+                    <div class="seccion-formulario">
+                        <h2><i class="fas fa-plus-circle"></i> ${clase ? 'Editar' : 'Nueva'} Clase</h2>
+                        <form id="claseForm" class="formulario-clase">
+                            <div class="form-row">
+                                <div class="form-grupo">
+                                    <label for="nombre"><i class="fas fa-tag"></i> Nombre de la Clase:</label>
+                                    <input type="text" id="nombre" required 
+                                        value="${clase?.nombre || ''}" 
+                                        placeholder="Ej: Introducción a Álgebra">
+                                </div>
+                                <div class="form-grupo">
+                                    <label for="materia"><i class="fas fa-book"></i> Materia:</label>
+                                    <select id="materia" required>
+                                        <option value="">Seleccione una materia...</option>
+                                        ${materias.map(materia => `
+                                            <option value="${materia.id}" 
+                                                ${clase?.materia.id === materia.id ? 'selected' : ''}>
+                                                ${materia.nombre}
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-grupo">
+                                    <label for="fecha"><i class="fas fa-calendar"></i> Fecha:</label>
+                                    <input type="date" id="fecha" required value="${fechaFormateada}">
+                                </div>
+                                <div class="form-grupo">
+                                    <label for="horaInicio"><i class="fas fa-clock"></i> Hora de Inicio:</label>
+                                    <input type="time" id="horaInicio" required value="${clase?.horaInicio || ''}">
+                                </div>
+                                <div class="form-grupo">
+                                    <label for="horaFin"><i class="fas fa-clock"></i> Hora de Fin:</label>
+                                    <input type="time" id="horaFin" required value="${clase?.horaFin || ''}">
+                                </div>
+                            </div>
+                            
+                            <div class="form-acciones">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    ${clase ? 'Actualizar' : 'Crear'} Clase
+                                </button>
+                                ${clase ? `
+                                    <button type="button" class="btn-secondary" id="btnCancelar">
+                                        <i class="fas fa-times"></i>
+                                        Cancelar
+                                    </button>
+                                ` : ''}
+                                <button type="button" class="btn-refresh" id="btnActualizar">
+                                    <i class="fas fa-sync"></i>
+                                    Actualizar Lista
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            }
+
+            renderListado() {
+                if (clases.length === 0) {
+                    return `
+                        <div class="seccion-listado">
+                            <h2><i class="fas fa-list"></i> Clases Registradas</h2>
+                            <div class="no-data">
+                                <i class="fas fa-clipboard-list"></i>
+                                <p>No hay clases registradas</p>
+                                <small>Crea tu primera clase usando el formulario superior</small>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="seccion-listado">
+                        <h2><i class="fas fa-list"></i> Clases Registradas (${clases.length})</h2>
+                        <div class="tabla-container">
+                            <table class="tabla-clases">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Materia</th>
+                                        <th>Fecha</th>
+                                        <th>Horario</th>
+                                        <th>Duración</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${clases.map(clase => this.renderFilaClase(clase)).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderFilaClase(clase) {
+                const fechaFormateada = clase.fecha.toLocaleDateString('es-ES', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const duracion = this.calcularDuracion(clase.horaInicio, clase.horaFin);
+                const esHoy = this.esFechaHoy(clase.fecha);
+                const esPasado = clase.fecha < new Date() && !esHoy;
+
+                return `
+                    <tr class="fila-clase ${esHoy ? 'clase-hoy' : ''} ${esPasado ? 'clase-pasada' : ''}">
+                        <td>
+                            <div class="nombre-clase">
+                                ${clase.nombre}
+                                ${esHoy ? '<span class="badge badge-hoy">HOY</span>' : ''}
+                                ${esPasado ? '<span class="badge badge-pasada">PASADA</span>' : ''}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="materia-tag">
+                                ${clase.materia.nombre}
+                            </span>
+                        </td>
+                        <td>${fechaFormateada}</td>
+                        <td>
+                            <div class="horario">
+                                <span class="hora-inicio">${clase.horaInicio}</span>
+                                <span class="separador">-</span>
+                                <span class="hora-fin">${clase.horaFin}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="duracion">${duracion}</span>
+                        </td>
+                        <td>
+                            <div class="acciones-grupo">
+                                <button class="btn-editar" data-id="${clase.id}" title="Editar clase">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-eliminar" data-id="${clase.id}" title="Eliminar clase">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            configurarEventos() {
+                const form = document.getElementById('claseForm');
+                const btnCancelar = document.getElementById('btnCancelar');
+                const btnActualizar = document.getElementById('btnActualizar');
+                
+                document.querySelectorAll('.btn-editar').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                        const clase = clases.find(c => c.id === id);
+                        if (clase) {
+                            this.claseSeleccionada = clase;
+                            this.render();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.btn-eliminar').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                        const clase = clases.find(c => c.id === id);
+                        if (clase && confirm(`¿Está seguro de eliminar la clase "${clase.nombre}"?`)) {
+                            clases = clases.filter(c => c.id !== id);
+                            this.render();
+                        }
+                    });
+                });
+
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        
+                        const materiaId = parseInt(document.getElementById('materia').value);
+                        const materia = materias.find(m => m.id === materiaId);
+                        
+                        const nuevaClase = {
+                            id: this.claseSeleccionada ? this.claseSeleccionada.id : Date.now(),
+                            nombre: document.getElementById('nombre').value.trim(),
+                            materia: materia,
+                            fecha: new Date(document.getElementById('fecha').value),
+                            horaInicio: document.getElementById('horaInicio').value,
+                            horaFin: document.getElementById('horaFin').value
+                        };
+
+                        if (this.claseSeleccionada) {
+                            const index = clases.findIndex(c => c.id === this.claseSeleccionada.id);
+                            clases[index] = nuevaClase;
+                        } else {
+                            clases.push(nuevaClase);
+                        }
+
+                        this.claseSeleccionada = null;
+                        this.render();
+                    });
+                }
+
+                if (btnCancelar) {
+                    btnCancelar.addEventListener('click', () => {
+                        this.claseSeleccionada = null;
+                        this.render();
+                    });
+                }
+
+                if (btnActualizar) {
+                    btnActualizar.addEventListener('click', () => {
+                        this.render();
+                    });
+                }
+            }
+
+            calcularDuracion(horaInicio, horaFin) {
+                const [horaIni, minutoIni] = horaInicio.split(':').map(Number);
+                const [horaFinal, minutoFinal] = horaFin.split(':').map(Number);
+
+                const minutosInicio = horaIni * 60 + minutoIni;
+                const minutosFin = horaFinal * 60 + minutoFinal;
+                const duracionMinutos = minutosFin - minutosInicio;
+
+                const horas = Math.floor(duracionMinutos / 60);
+                const minutos = duracionMinutos % 60;
+
+                if (horas === 0) return `${minutos}min`;
+                if (minutos === 0) return `${horas}h`;
+                return `${horas}h ${minutos}min`;
+            }
+
+            esFechaHoy(fecha) {
+                const hoy = new Date();
+                return fecha.toDateString() === hoy.toDateString();
+            }
+        }
+
+        new ClaseManager();
+    </script>
+</body>
+</html>
