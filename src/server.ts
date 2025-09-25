@@ -17,7 +17,6 @@ app.use(express.urlencoded({ extended: true }));
 // Configurar rutas de la API
 const rutasAPI = new RutasAPI();
 app.use('/api', rutasAPI.getRutas());
-// Servir archivos estáticos desde la carpeta 'public'  //esto es para el frontend
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(express.static(path.join(__dirname, 'views/resources')));
 

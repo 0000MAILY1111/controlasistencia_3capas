@@ -23,9 +23,7 @@ export class ResultadoOperacion<T> {
         this.detallesError = detallesError;
     }
 
-    /**
-     * Método estático para crear un resultado exitoso
-     */
+    
     static exitoso<T>(datos: T, mensaje: string = 'Operación completada exitosamente'): ResultadoOperacion<T> {
         return new ResultadoOperacion(true, datos, mensaje);
     }

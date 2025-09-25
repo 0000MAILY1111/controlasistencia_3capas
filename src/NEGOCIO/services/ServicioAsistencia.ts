@@ -5,9 +5,8 @@ export class ServicioAsistencia {
 
     public async registrarAsistencia(estudianteId: number, claseId: number): Promise<IAsistencia> {
         try {
-            // Aquí iría la lógica de registro en la base de datos
             const nuevaAsistencia: IAsistencia = {
-                id: Date.now(), // Temporal, normalmente sería generado por la BD
+                id: Date.now(), 
                 estudianteId,
                 claseId,
                 fecha: new Date(),
@@ -22,7 +21,6 @@ export class ServicioAsistencia {
 
     public async obtenerAsistenciasPorClase(claseId: number): Promise<IAsistencia[]> {
         try {
-            // Aquí iría la lógica de consulta a la base de datos
             return [];
         } catch (error) {
             throw new Error('Error al obtener asistencias por clase');
@@ -31,7 +29,6 @@ export class ServicioAsistencia {
 
     public async obtenerAsistenciasPorEstudiante(estudianteId: number): Promise<IAsistencia[]> {
         try {
-            // Aquí iría la lógica de consulta a la base de datos
             return [];
         } catch (error) {
             throw new Error('Error al obtener asistencias por estudiante');

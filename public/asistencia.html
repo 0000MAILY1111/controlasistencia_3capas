@@ -350,7 +350,6 @@
             <div class="attendance-list">
                 <h2><i class="fas fa-list"></i> Lista de Asistencia</h2>
                 <div id="attendance-container">
-                    <!-- Ejemplo de estudiantes registrados -->
                     <div class="attendance-item">
                         <div class="student-info">
                             <div class="student-avatar">JD</div>
@@ -543,7 +542,6 @@
             }
 
             getStudentName(code) {
-                // Mock data - en producción esto vendría de la base de datos
                 const students = {
                     'EST001': 'Juan Pérez',
                     'EST002': 'María González',
@@ -630,7 +628,6 @@
             }
         }
 
-        // Inicializar la aplicación cuando se carga la página
         document.addEventListener('DOMContentLoaded', () => {
             new AsistenciaManager();
         });

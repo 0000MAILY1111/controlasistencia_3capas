@@ -995,7 +995,6 @@
                 modal.style.display = 'block';
                 console.log('Modal mostrado');
                 
-                // Configurar eventos del modal si no están configurados
                 if (!this.eventosModalConfigurados) {
                     this.configurarEventosModal();
                     this.eventosModalConfigurados = true;
@@ -1007,24 +1006,20 @@
                 const btnCerrar = document.getElementById('btnCerrarModal');
                 const btnDescargar = document.getElementById('btnDescargarQR');
 
-                // Cerrar modal al hacer clic en el botón cerrar
                 btnCerrar.onclick = () => {
                     modal.style.display = 'none';
                 };
 
-                // Cerrar modal al hacer clic fuera del contenido
                 modal.onclick = (e) => {
                     if (e.target === modal) {
                         modal.style.display = 'none';
                     }
                 };
 
-                // Descargar QR como imagen
                 btnDescargar.onclick = () => {
                     this.descargarQR();
                 };
 
-                // Cerrar con tecla Escape
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape' && modal.style.display === 'block') {
                         modal.style.display = 'none';
@@ -1035,17 +1030,14 @@
             descargarQR() {
                 const canvas = document.querySelector('#qrcode canvas');
                 if (canvas) {
-                    // Crear un enlace temporal para descargar
                     const link = document.createElement('a');
                     link.download = `QR_Clase_${Date.now()}.png`;
                     link.href = canvas.toDataURL();
                     
-                    // Simular clic para descargar
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
                     
-                    // Mostrar mensaje de éxito
                     this.mostrarNotificacion('Código QR descargado exitosamente', 'success');
                 } else {
                     this.mostrarNotificacion('Error al descargar el código QR', 'error');
@@ -1053,7 +1045,6 @@
             }
 
             mostrarNotificacion(mensaje, tipo = 'info') {
-                // Crear elemento de notificación
                 const notificacion = document.createElement('div');
                 notificacion.className = `notificacion notificacion-${tipo}`;
                 notificacion.style.cssText = `
@@ -1070,7 +1061,6 @@
                     transition: all 0.3s ease;
                 `;
 
-                // Estilos según el tipo
                 switch (tipo) {
                     case 'success':
                         notificacion.style.background = '#28a745';
@@ -1089,13 +1079,11 @@
 
                 document.body.appendChild(notificacion);
 
-                // Mostrar notificación
                 setTimeout(() => {
                     notificacion.style.opacity = '1';
                     notificacion.style.transform = 'translateX(0)';
                 }, 100);
 
-                // Ocultar después de 3 segundos
                 setTimeout(() => {
                     notificacion.style.opacity = '0';
                     notificacion.style.transform = 'translateX(300px)';
@@ -1122,7 +1110,6 @@
             </div>
             
             <div class="clase-info" id="claseInfoQR">
-                <!-- Información de la clase se llenará dinámicamente -->
             </div>
             
             <div class="modal-qr-actions">

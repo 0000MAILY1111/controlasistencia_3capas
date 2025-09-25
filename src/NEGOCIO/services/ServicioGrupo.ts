@@ -40,7 +40,6 @@ export class ServicioGrupo {
 
     async crearGrupo(datosGrupo: { nombre: string }): Promise<ResultadoOperacion<Grupo>> {
         try {
-            // Validaciones básicas
             if (!datosGrupo.nombre || datosGrupo.nombre.trim().length === 0) {
                 return new ResultadoOperacion(false, null, 'El nombre del grupo es requerido');
             }
@@ -53,8 +52,6 @@ export class ServicioGrupo {
                 return new ResultadoOperacion(false, null, 'El nombre del grupo no puede exceder 100 caracteres');
             }
 
-            // Verificar si ya existe un grupo con el mismo nombre
-            // Para esta validación, obtenemos todos los grupos y verificamos duplicados
             const todosLosGrupos = await this.grupoDato.obtenerTodos();
             const grupoExistente = todosLosGrupos.find(g => 
                 g.nombre.toLowerCase() === datosGrupo.nombre.trim().toLowerCase()
@@ -63,7 +60,6 @@ export class ServicioGrupo {
                 return new ResultadoOperacion(false, null, 'Ya existe un grupo con ese nombre');
             }
 
-            // Crear el grupo
             const nuevoGrupo = await this.grupoDato.crear({
                 nombre: datosGrupo.nombre.trim()
             });
@@ -77,18 +73,15 @@ export class ServicioGrupo {
 
     async actualizarGrupo(id: number, datosActualizacion: { nombre?: string }): Promise<ResultadoOperacion<Grupo | null>> {
         try {
-            // Validar ID
             if (!id || id <= 0) {
                 return new ResultadoOperacion(false, null, 'ID de grupo inválido');
             }
 
-            // Verificar que el grupo existe
             const grupoExistente = await this.grupoDato.obtenerPorId(id);
             if (!grupoExistente) {
                 return new ResultadoOperacion(false, null, 'Grupo no encontrado');
             }
 
-            // Validar datos de actualización
             if (datosActualizacion.nombre !== undefined) {
                 if (!datosActualizacion.nombre || datosActualizacion.nombre.trim().length === 0) {
                     return new ResultadoOperacion(false, null, 'El nombre del grupo es requerido');
@@ -102,7 +95,6 @@ export class ServicioGrupo {
                     return new ResultadoOperacion(false, null, 'El nombre del grupo no puede exceder 100 caracteres');
                 }
 
-                // Verificar si ya existe otro grupo con el mismo nombre
                 const todosLosGrupos = await this.grupoDato.obtenerTodos();
                 const grupoConMismoNombre = todosLosGrupos.find(g => 
                     g.nombre.toLowerCase() === datosActualizacion.nombre!.trim().toLowerCase() && g.id !== id
@@ -114,7 +106,6 @@ export class ServicioGrupo {
                 datosActualizacion.nombre = datosActualizacion.nombre.trim();
             }
 
-            // Actualizar el grupo
             const grupoActualizado = await this.grupoDato.actualizar(id, datosActualizacion);
             if (!grupoActualizado) {
                 return new ResultadoOperacion(false, null, 'No se pudo actualizar el grupo');
@@ -129,12 +120,10 @@ export class ServicioGrupo {
 
     async eliminarGrupo(id: number): Promise<ResultadoOperacion<boolean>> {
         try {
-            // Validar ID
             if (!id || id <= 0) {
                 return new ResultadoOperacion(false, false, 'ID de grupo inválido');
             }
 
-            // Verificar que el grupo existe
             const grupoExistente = await this.grupoDato.obtenerPorId(id);
             if (!grupoExistente) {
                 return new ResultadoOperacion(false, false, 'Grupo no encontrado');

@@ -21,11 +21,10 @@ export class ServicioClase {
 
     public async crearClase(datosClase: ICrearClase): Promise<IClase> {
         try {
-            // Aquí iría la lógica de creación en la base de datos
             const nuevaClase: IClase = {
-                id: Date.now(), // Temporal, normalmente sería generado por la BD
+                id: Date.now(), 
                 nombre: datosClase.nombre,
-                materia: { id: datosClase.materiaId, nombre: 'Materia Temporal' }, // Se obtendría de la BD
+                materia: { id: datosClase.materiaId, nombre: 'Materia Temporal' }, 
                 fecha: datosClase.fecha,
                 horaInicio: datosClase.horaInicio,
                 horaFin: datosClase.horaFin
@@ -39,7 +38,6 @@ export class ServicioClase {
 
     public async obtenerTodasLasClases(): Promise<IClase[]> {
         try {
-            // Aquí iría la lógica de consulta a la base de datos
             const clases: IClase[] = [
                 {
                     id: 1,
