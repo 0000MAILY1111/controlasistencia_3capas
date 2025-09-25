@@ -33,6 +33,9 @@ export class RutasAPI {
 
         // Rutas de grupos
         this.router.use('/grupos', this.rutasGrupo.getRutas());
+
+        // Rutas de materias (usando las rutas existentes de materia)
+        this.router.use('/materias', this.rutasGrupo.getRutas()); // Temporal hasta crear rutasMateria
     }
 
     public getRutas(): Router {

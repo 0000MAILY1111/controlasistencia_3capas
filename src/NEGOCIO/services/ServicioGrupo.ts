@@ -140,11 +140,7 @@ export class ServicioGrupo {
                 return new ResultadoOperacion(false, false, 'Grupo no encontrado');
             }
 
-            // TODO: Verificar si el grupo tiene estudiantes asociados
-            // Esto dependerá de cómo esté estructurada tu base de datos
-            // Puedes agregar una verificación aquí si es necesario
 
-            // Eliminar el grupo
             const eliminado = await this.grupoDato.eliminar(id);
             if (!eliminado) {
                 return new ResultadoOperacion(false, false, 'No se pudo eliminar el grupo');
@@ -163,8 +159,6 @@ export class ServicioGrupo {
                 return new ResultadoOperacion(false, [], 'Nombre de búsqueda requerido');
             }
 
-            // Para esta implementación básica, obtenemos todos los grupos y filtramos
-            // En una implementación más avanzada, esto se haría en la base de datos
             const todosLosGrupos = await this.grupoDato.obtenerTodos();
             const gruposFiltrados = todosLosGrupos.filter(grupo => 
                 grupo.nombre.toLowerCase().includes(nombre.trim().toLowerCase())

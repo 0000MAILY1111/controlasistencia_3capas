@@ -6,6 +6,7 @@
     <title>Gestión de Clases - Control de Asistencia</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
         :root {
             --primary-color: #007bff;
@@ -265,7 +266,7 @@
             justify-content: center;
         }
 
-        .btn-editar, .btn-eliminar {
+        .btn-editar, .btn-eliminar, .btn-qr {
             width: 36px;
             height: 36px;
             border: none;
@@ -295,6 +296,16 @@
 
         .btn-eliminar:hover {
             background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-qr {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-qr:hover {
+            background: #0056b3;
             transform: translateY(-2px);
         }
 
@@ -404,6 +415,160 @@
                 justify-content: center;
             }
         }
+
+        /* Estilos para el modal del QR */
+        .modal-qr {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-qr-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-qr-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-qr-header h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .modal-qr-header p {
+            color: var(--secondary-color);
+            font-size: 1rem;
+        }
+
+        .qr-container {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrcode {
+            max-width: 100%;
+        }
+
+        .clase-info {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .clase-info h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .clase-info p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+            color: var(--dark-color);
+        }
+
+        .clase-info strong {
+            color: var(--primary-color);
+        }
+
+        .modal-qr-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-download {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-close-modal {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close-modal:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .modal-qr-content {
+                margin: 10% auto;
+                padding: 20px;
+                width: 95%;
+            }
+
+            .modal-qr-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-download,
+            .btn-close-modal {
+                width: 200px;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -444,6 +609,7 @@
             constructor() {
                 this.container = document.getElementById('root-clases');
                 this.claseSeleccionada = null;
+                this.eventosModalConfigurados = false;
                 this.render();
             }
 
@@ -600,6 +766,9 @@
                         </td>
                         <td>
                             <div class="acciones-grupo">
+                                <button class="btn-qr" data-id="${clase.id}" title="Generar código QR">
+                                    <i class="fas fa-qrcode"></i>
+                                </button>
                                 <button class="btn-editar" data-id="${clase.id}" title="Editar clase">
                                     <i class="fas fa-edit"></i>
                                 </button>
@@ -639,6 +808,21 @@
                     });
                 });
 
+                document.querySelectorAll('.btn-qr').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        console.log('Botón QR clickeado');
+                        const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                        console.log('ID de clase:', id);
+                        const clase = clases.find(c => c.id === id);
+                        console.log('Clase encontrada:', clase);
+                        if (clase) {
+                            this.generarQRClase(clase);
+                        } else {
+                            console.error('No se encontró la clase con ID:', id);
+                        }
+                    });
+                });
+
                 if (form) {
                     form.addEventListener('submit', (e) => {
                         e.preventDefault();
@@ -655,6 +839,8 @@
                             horaFin: document.getElementById('horaFin').value
                         };
 
+                        const esNuevaClase = !this.claseSeleccionada;
+
                         if (this.claseSeleccionada) {
                             const index = clases.findIndex(c => c.id === this.claseSeleccionada.id);
                             clases[index] = nuevaClase;
@@ -664,6 +850,11 @@
 
                         this.claseSeleccionada = null;
                         this.render();
+
+                        // Generar QR solo para nuevas clases
+                        if (esNuevaClase) {
+                            this.generarQRClase(nuevaClase);
+                        }
                     });
                 }
 
@@ -701,9 +892,250 @@
                 const hoy = new Date();
                 return fecha.toDateString() === hoy.toDateString();
             }
+
+            generarQRClase(clase) {
+                console.log('Iniciando generación de QR para clase:', clase);
+                
+                // Crear los datos del QR con información de la clase
+                const datosQR = {
+                    tipo: 'clase',
+                    id: clase.id,
+                    nombre: clase.nombre,
+                    materia: clase.materia.nombre,
+                    fecha: clase.fecha.toISOString().split('T')[0],
+                    horaInicio: clase.horaInicio,
+                    horaFin: clase.horaFin,
+                    timestamp: new Date().toISOString()
+                };
+
+                console.log('Datos del QR:', datosQR);
+
+                // Convertir a JSON string para el QR
+                const datosJSON = JSON.stringify(datosQR);
+                console.log('JSON del QR:', datosJSON);
+
+                // Mostrar la información en el modal
+                this.mostrarInfoClaseEnModal(clase);
+
+                // Generar el código QR
+                const qrContainer = document.getElementById('qrcode');
+                console.log('Contenedor QR encontrado:', qrContainer);
+                
+                if (!qrContainer) {
+                    console.error('No se encontró el contenedor del QR');
+                    return;
+                }
+
+                qrContainer.innerHTML = ''; // Limpiar contenido previo
+
+                try {
+                    // Verificar si QRious está disponible
+                    if (typeof QRious === 'undefined') {
+                        console.error('QRious library no está cargada');
+                        qrContainer.innerHTML = '<p style="color: red;">Error: Librería QR no cargada</p>';
+                        this.mostrarModalQR();
+                        return;
+                    }
+
+                    console.log('QRious library está disponible, generando QR...');
+
+                    // Crear un canvas dentro del contenedor
+                    const canvas = document.createElement('canvas');
+                    qrContainer.appendChild(canvas);
+
+                    // Crear el QR usando QRious
+                    const qr = new QRious({
+                        element: canvas,
+                        value: datosJSON,
+                        size: 250,
+                        foreground: '#007bff',
+                        background: '#ffffff'
+                    });
+
+                    console.log('QR generado exitosamente');
+                    
+                } catch (error) {
+                    console.error('Error generando QR:', error);
+                    qrContainer.innerHTML = '<p style="color: red;">Error al generar código QR: ' + error.message + '</p>';
+                }
+                
+                // Mostrar el modal
+                this.mostrarModalQR();
+            }
+
+            mostrarInfoClaseEnModal(clase) {
+                const infoContainer = document.getElementById('claseInfoQR');
+                const fechaFormateada = clase.fecha.toLocaleDateString('es-ES', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                infoContainer.innerHTML = `
+                    <h4><i class="fas fa-info-circle"></i> Información de la Clase</h4>
+                    <p><strong>Nombre:</strong> ${clase.nombre}</p>
+                    <p><strong>Materia:</strong> ${clase.materia.nombre}</p>
+                    <p><strong>Fecha:</strong> ${fechaFormateada}</p>
+                    <p><strong>Horario:</strong> ${clase.horaInicio} - ${clase.horaFin}</p>
+                    <p><strong>ID de Clase:</strong> ${clase.id}</p>
+                `;
+            }
+
+            mostrarModalQR() {
+                console.log('Mostrando modal QR');
+                const modal = document.getElementById('modalQR');
+                console.log('Modal encontrado:', modal);
+                
+                if (!modal) {
+                    console.error('No se encontró el modal QR');
+                    return;
+                }
+                
+                modal.style.display = 'block';
+                console.log('Modal mostrado');
+                
+                // Configurar eventos del modal si no están configurados
+                if (!this.eventosModalConfigurados) {
+                    this.configurarEventosModal();
+                    this.eventosModalConfigurados = true;
+                }
+            }
+
+            configurarEventosModal() {
+                const modal = document.getElementById('modalQR');
+                const btnCerrar = document.getElementById('btnCerrarModal');
+                const btnDescargar = document.getElementById('btnDescargarQR');
+
+                // Cerrar modal al hacer clic en el botón cerrar
+                btnCerrar.onclick = () => {
+                    modal.style.display = 'none';
+                };
+
+                // Cerrar modal al hacer clic fuera del contenido
+                modal.onclick = (e) => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                };
+
+                // Descargar QR como imagen
+                btnDescargar.onclick = () => {
+                    this.descargarQR();
+                };
+
+                // Cerrar con tecla Escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modal.style.display === 'block') {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+
+            descargarQR() {
+                const canvas = document.querySelector('#qrcode canvas');
+                if (canvas) {
+                    // Crear un enlace temporal para descargar
+                    const link = document.createElement('a');
+                    link.download = `QR_Clase_${Date.now()}.png`;
+                    link.href = canvas.toDataURL();
+                    
+                    // Simular clic para descargar
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // Mostrar mensaje de éxito
+                    this.mostrarNotificacion('Código QR descargado exitosamente', 'success');
+                } else {
+                    this.mostrarNotificacion('Error al descargar el código QR', 'error');
+                }
+            }
+
+            mostrarNotificacion(mensaje, tipo = 'info') {
+                // Crear elemento de notificación
+                const notificacion = document.createElement('div');
+                notificacion.className = `notificacion notificacion-${tipo}`;
+                notificacion.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: 600;
+                    z-index: 10000;
+                    opacity: 0;
+                    transform: translateX(300px);
+                    transition: all 0.3s ease;
+                `;
+
+                // Estilos según el tipo
+                switch (tipo) {
+                    case 'success':
+                        notificacion.style.background = '#28a745';
+                        break;
+                    case 'error':
+                        notificacion.style.background = '#dc3545';
+                        break;
+                    default:
+                        notificacion.style.background = '#007bff';
+                }
+
+                notificacion.innerHTML = `
+                    <i class="fas fa-${tipo === 'success' ? 'check' : tipo === 'error' ? 'times' : 'info'}-circle"></i>
+                    ${mensaje}
+                `;
+
+                document.body.appendChild(notificacion);
+
+                // Mostrar notificación
+                setTimeout(() => {
+                    notificacion.style.opacity = '1';
+                    notificacion.style.transform = 'translateX(0)';
+                }, 100);
+
+                // Ocultar después de 3 segundos
+                setTimeout(() => {
+                    notificacion.style.opacity = '0';
+                    notificacion.style.transform = 'translateX(300px)';
+                    setTimeout(() => {
+                        document.body.removeChild(notificacion);
+                    }, 300);
+                }, 3000);
+            }
         }
 
         new ClaseManager();
     </script>
+
+    <!-- Modal para mostrar el código QR -->
+    <div id="modalQR" class="modal-qr">
+        <div class="modal-qr-content">
+            <div class="modal-qr-header">
+                <h2><i class="fas fa-qrcode"></i> Código QR de la Clase</h2>
+                <p>Escanea este código para registrar asistencia</p>
+            </div>
+            
+            <div class="qr-container">
+                <div id="qrcode"></div>
+            </div>
+            
+            <div class="clase-info" id="claseInfoQR">
+                <!-- Información de la clase se llenará dinámicamente -->
+            </div>
+            
+            <div class="modal-qr-actions">
+                <button class="btn-download" id="btnDescargarQR">
+                    <i class="fas fa-download"></i>
+                    Descargar QR
+                </button>
+                <button class="btn-close-modal" id="btnCerrarModal">
+                    <i class="fas fa-times"></i>
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -43,9 +43,19 @@ app.get('/clases', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/clases.html'));
 });
 
+// Ruta para la gestión de materias
+app.get('/materias', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/materia.html'));
+});
+
 // Ruta para usuarios/estudiantes
 app.get('/users', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
+  res.sendFile(path.join(__dirname, '../public/estudiantes.html'));
+});
+
+// Ruta alternativa para estudiantes
+app.get('/estudiantes', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/estudiantes.html'));
 });
 
 // Ruta para reportes/eventos

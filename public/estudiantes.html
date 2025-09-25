@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Estudiante - Control de Asistencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --info-color: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: calc(100vh - 40px);
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: var(--dark-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--light-color);
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: var(--light-color);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            transition: all 0.3s ease;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: var(--light-color);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .scanner-section {
+            text-align: center;
+            padding: 30px;
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            border: 3px solid var(--primary-color);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .scanner-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .student-info {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .student-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .student-info p {
+            margin: 8px 0;
+            color: var(--dark-color);
+        }
+
+        .student-info strong {
+            color: var(--primary-color);
+        }
+
+        .attendance-history {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .attendance-item {
+            background: var(--light-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attendance-item.presente {
+            border-left-color: var(--success-color);
+        }
+
+        .attendance-item.tardia {
+            border-left-color: var(--warning-color);
+        }
+
+        .attendance-item.ausente {
+            border-left-color: var(--danger-color);
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-presente {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-tardia {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .status-ausente {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .nav-bar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                margin-right: 0;
+                margin-bottom: 5px;
+                border-radius: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scanner-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 200px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-user-graduate"></i> Portal del Estudiante</h1>
+            <p>Registra tu asistencia y consulta tu historial académico</p>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/"><i class="fas fa-home"></i> Inicio</a>
+            <div>
+                <a href="/asistencia"><i class="fas fa-qrcode"></i> Asistencia</a>
+                <a href="/clases"><i class="fas fa-chalkboard-teacher"></i> Clases</a>
+                <a href="/events"><i class="fas fa-chart-bar"></i> Reportes</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" data-tab="registro">
+                    <i class="fas fa-user-plus"></i> Registro de Estudiante
+                </button>
+                <button class="tab" data-tab="escaner">
+                    <i class="fas fa-qrcode"></i> Escanear Asistencia
+                </button>
+                <button class="tab" data-tab="historial">
+                    <i class="fas fa-history"></i> Mi Historial
+                </button>
+            </div>
+
+            <!-- Tab Registro -->
+            <div class="tab-content active" id="registro">
+                <div class="form-section">
+                    <h2><i class="fas fa-user-plus"></i> Registro de Estudiante</h2>
+                    <form id="formRegistroEstudiante">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="nombre"><i class="fas fa-user"></i> Nombre:</label>
+                                <input type="text" id="nombre" name="nombre" required 
+                                       placeholder="Ingresa tu nombre">
+                            </div>
+                            <div class="form-group">
+                                <label for="apellidoPaterno"><i class="fas fa-user"></i> Apellido Paterno:</label>
+                                <input type="text" id="apellidoPaterno" name="apellidoPaterno" required 
+                                       placeholder="Ingresa tu apellido paterno">
+                            </div>
+                            <div class="form-group">
+                                <label for="apellidoMaterno"><i class="fas fa-user"></i> Apellido Materno:</label>
+                                <input type="text" id="apellidoMaterno" name="apellidoMaterno" required 
+                                       placeholder="Ingresa tu apellido materno">
+                            </div>
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> Email:</label>
+                                <input type="email" id="email" name="email" required 
+                                       placeholder="tu.email@ejemplo.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono"><i class="fas fa-phone"></i> Teléfono:</label>
+                                <input type="tel" id="telefono" name="telefono" 
+                                       placeholder="Número de teléfono">
+                            </div>
+                            <div class="form-group">
+                                <label for="grupo"><i class="fas fa-users"></i> Grupo:</label>
+                                <select id="grupo" name="grupo" required>
+                                    <option value="">Selecciona tu grupo</option>
+                                    <option value="1">Grupo A - Mañana</option>
+                                    <option value="2">Grupo B - Tarde</option>
+                                    <option value="3">Grupo C - Nocturno</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Registrar Estudiante
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="studentInfo" class="student-info" style="display: none;">
+                    <!-- Información del estudiante registrado -->
+                </div>
+            </div>
+
+            <!-- Tab Escáner -->
+            <div class="tab-content" id="escaner">
+                <div class="form-section">
+                    <h2><i class="fas fa-qrcode"></i> Escanear Código QR</h2>
+                    <div class="scanner-section">
+                        <div id="reader"></div>
+                        <div id="result" class="alert"></div>
+                        
+                        <div class="scanner-controls">
+                            <button id="start-btn" class="btn btn-success">
+                                <i class="fas fa-play"></i> Iniciar Escáner
+                            </button>
+                            <button id="stop-btn" class="btn btn-danger" style="display: none;">
+                                <i class="fas fa-stop"></i> Detener Escáner
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <h3>Registro Manual</h3>
+                            <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: center; flex-wrap: wrap;">
+                                <input type="text" id="manual-code" placeholder="Código de la clase" 
+                                       style="padding: 10px; border: 2px solid #ddd; border-radius: 5px; width: 200px;">
+                                <button id="manual-btn" class="btn btn-info">
+                                    <i class="fas fa-user-check"></i> Registrar Manualmente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Historial -->
+            <div class="tab-content" id="historial">
+                <div class="attendance-history">
+                    <h2><i class="fas fa-history"></i> Mi Historial de Asistencias</h2>
+                    <div id="attendanceHistory">
+                        <!-- Historial se llenará dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="modalConfirmacion" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitulo"></h3>
+            <p id="modalMensaje"></p>
+            <div style="margin-top: 20px;">
+                <button id="modalOk" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        class EstudianteManager {
+            constructor() {
+                this.scanner = null;
+                this.isScanning = false;
+                this.currentStudent = null;
+                this.attendanceHistory = [];
+                this.initializeEventListeners();
+                this.loadStudentData();
+            }
+
+            initializeEventListeners() {
+                // Tabs
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Formulario de registro
+                document.getElementById('formRegistroEstudiante').addEventListener('submit', (e) => {
+                    this.registrarEstudiante(e);
+                });
+
+                // Scanner
+                document.getElementById('start-btn').addEventListener('click', () => this.startScanner());
+                document.getElementById('stop-btn').addEventListener('click', () => this.stopScanner());
+                document.getElementById('manual-btn').addEventListener('click', () => this.registerManual());
+                document.getElementById('manual-code').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.registerManual();
+                });
+
+                // Modal
+                document.getElementById('modalOk').addEventListener('click', () => {
+                    document.getElementById('modalConfirmacion').style.display = 'none';
+                });
+            }
+
+            switchTab(tabName) {
+                // Actualizar tabs
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+                // Actualizar contenido
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabName).classList.add('active');
+
+                // Cargar historial si es necesario
+                if (tabName === 'historial') {
+                    this.loadAttendanceHistory();
+                }
+            }
+
+            registrarEstudiante(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const studentData = {
+                    id: Date.now(),
+                    nombre: formData.get('nombre'),
+                    apellidoPaterno: formData.get('apellidoPaterno'),
+                    apellidoMaterno: formData.get('apellidoMaterno'),
+                    email: formData.get('email'),
+                    telefono: formData.get('telefono'),
+                    grupo: formData.get('grupo'),
+                    fechaRegistro: new Date().toISOString()
+                };
+
+                // Validar datos
+                if (!this.validateStudentData(studentData)) {
+                    return;
+                }
+
+                // Guardar en localStorage
+                localStorage.setItem('currentStudent', JSON.stringify(studentData));
+                this.currentStudent = studentData;
+
+                // Mostrar información del estudiante
+                this.displayStudentInfo(studentData);
+
+                // Mostrar confirmación
+                this.showModal('¡Registro Exitoso!', 
+                    `Bienvenido ${studentData.nombre} ${studentData.apellidoPaterno}. Tu registro ha sido completado exitosamente.`);
+
+                // Limpiar formulario
+                e.target.reset();
+            }
+
+            validateStudentData(data) {
+                if (!data.nombre || data.nombre.trim().length < 2) {
+                    this.showAlert('El nombre debe tener al menos 2 caracteres', 'danger');
+                    return false;
+                }
+
+                if (!data.apellidoPaterno || data.apellidoPaterno.trim().length < 2) {
+                    this.showAlert('El apellido paterno debe tener al menos 2 caracteres', 'danger');
+                    return false;
+                }
+
+                if (!data.apellidoMaterno || data.apellidoMaterno.trim().length < 2) {
+                    this.showAlert('El apellido materno debe tener al menos 2 caracteres', 'danger');
+                    return false;
+                }
+
+                if (!data.email || !this.isValidEmail(data.email)) {
+                    this.showAlert('Ingresa un email válido', 'danger');
+                    return false;
+                }
+
+                if (!data.grupo) {
+                    this.showAlert('Selecciona un grupo', 'danger');
+                    return false;
+                }
+
+                return true;
+            }
+
+            isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            displayStudentInfo(student) {
+                const infoDiv = document.getElementById('studentInfo');
+                const grupoNames = {
+                    '1': 'Grupo A - Mañana',
+                    '2': 'Grupo B - Tarde',
+                    '3': 'Grupo C - Nocturno'
+                };
+
+                infoDiv.innerHTML = `
+                    <h3><i class="fas fa-user-check"></i> Estudiante Registrado</h3>
+                    <p><strong>Nombre Completo:</strong> ${student.nombre} ${student.apellidoPaterno} ${student.apellidoMaterno}</p>
+                    <p><strong>Email:</strong> ${student.email}</p>
+                    <p><strong>Teléfono:</strong> ${student.telefono || 'No especificado'}</p>
+                    <p><strong>Grupo:</strong> ${grupoNames[student.grupo]}</p>
+                    <p><strong>ID de Estudiante:</strong> ${student.id}</p>
+                    <p><strong>Fecha de Registro:</strong> ${new Date(student.fechaRegistro).toLocaleDateString('es-ES')}</p>
+                `;
+                infoDiv.style.display = 'block';
+            }
+
+            loadStudentData() {
+                const savedStudent = localStorage.getItem('currentStudent');
+                if (savedStudent) {
+                    this.currentStudent = JSON.parse(savedStudent);
+                    this.displayStudentInfo(this.currentStudent);
+                }
+
+                const savedHistory = localStorage.getItem('attendanceHistory');
+                if (savedHistory) {
+                    this.attendanceHistory = JSON.parse(savedHistory);
+                }
+            }
+
+            async startScanner() {
+                if (!this.currentStudent) {
+                    this.showAlert('Primero debes registrarte como estudiante', 'danger');
+                    this.switchTab('registro');
+                    return;
+                }
+
+                try {
+                    const startBtn = document.getElementById('start-btn');
+                    const stopBtn = document.getElementById('stop-btn');
+                    
+                    this.scanner = new Html5QrcodeScanner("reader", {
+                        qrbox: {
+                            width: 250,
+                            height: 250,
+                        },
+                        fps: 20,
+                    });
+
+                    this.scanner.render(
+                        (decodedText, decodedResult) => this.onScanSuccess(decodedText, decodedResult),
+                        (error) => console.log(`Scan error: ${error}`)
+                    );
+
+                    this.isScanning = true;
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'inline-flex';
+                    
+                    this.showAlert('Escáner iniciado correctamente', 'success');
+                } catch (error) {
+                    console.error('Error starting scanner:', error);
+                    this.showAlert('Error al iniciar el escáner', 'danger');
+                }
+            }
+
+            stopScanner() {
+                if (this.scanner) {
+                    this.scanner.clear();
+                    this.scanner = null;
+                }
+
+                const startBtn = document.getElementById('start-btn');
+                const stopBtn = document.getElementById('stop-btn');
+                
+                this.isScanning = false;
+                startBtn.style.display = 'inline-flex';
+                stopBtn.style.display = 'none';
+                
+                this.showAlert('Escáner detenido', 'info');
+            }
+
+            onScanSuccess(decodedText, decodedResult) {
+                console.log(`Código escaneado: ${decodedText}`);
+                this.processQRCode(decodedText);
+            }
+
+            registerManual() {
+                if (!this.currentStudent) {
+                    this.showAlert('Primero debes registrarte como estudiante', 'danger');
+                    this.switchTab('registro');
+                    return;
+                }
+
+                const codeInput = document.getElementById('manual-code');
+                const code = codeInput.value.trim();
+                
+                if (code) {
+                    this.processQRCode(code);
+                    codeInput.value = '';
+                } else {
+                    this.showAlert('Por favor ingresa un código válido', 'danger');
+                }
+            }
+
+            processQRCode(qrData) {
+                try {
+                    // Intentar parsear como JSON (códigos QR de clases)
+                    let claseData;
+                    try {
+                        claseData = JSON.parse(qrData);
+                    } catch {
+                        // Si no es JSON, tratar como código simple
+                        claseData = {
+                            tipo: 'clase',
+                            id: qrData,
+                            nombre: `Clase ${qrData}`,
+                            materia: 'Materia General',
+                            fecha: new Date().toISOString().split('T')[0],
+                            horaInicio: '08:00',
+                            horaFin: '10:00'
+                        };
+                    }
+
+                    if (claseData.tipo === 'clase') {
+                        this.registerAttendance(claseData);
+                    } else {
+                        this.showAlert('Código QR no válido para asistencia', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error procesando QR:', error);
+                    this.showAlert('Error al procesar el código QR', 'danger');
+                }
+            }
+
+            registerAttendance(claseData) {
+                const now = new Date();
+                const attendanceId = `${this.currentStudent.id}_${claseData.id}_${now.toISOString().split('T')[0]}`;
+                
+                // Verificar si ya está registrado hoy para esta clase
+                const existingAttendance = this.attendanceHistory.find(a => 
+                    a.attendanceId === attendanceId
+                );
+
+                if (existingAttendance) {
+                    this.showModal('Ya Registrado', 
+                        `Ya tienes asistencia registrada para ${claseData.nombre} el día de hoy.`);
+                    return;
+                }
+
+                // Determinar estado de asistencia
+                const status = this.determineAttendanceStatus(now, claseData);
+
+                const attendance = {
+                    attendanceId: attendanceId,
+                    studentId: this.currentStudent.id,
+                    studentName: `${this.currentStudent.nombre} ${this.currentStudent.apellidoPaterno} ${this.currentStudent.apellidoMaterno}`,
+                    claseId: claseData.id,
+                    claseName: claseData.nombre,
+                    materia: claseData.materia,
+                    fecha: now.toISOString().split('T')[0],
+                    hora: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                    status: status,
+                    timestamp: now.toISOString()
+                };
+
+                // Guardar asistencia
+                this.attendanceHistory.unshift(attendance);
+                localStorage.setItem('attendanceHistory', JSON.stringify(this.attendanceHistory));
+
+                // Enviar al servidor (simulado)
+                this.sendAttendanceToServer(attendance);
+
+                // Mostrar confirmación
+                const statusText = {
+                    'presente': 'PRESENTE',
+                    'tardia': 'TARDÍA',
+                    'ausente': 'PRESENTE (Fuera de horario)'
+                }[status];
+
+                this.showModal('¡Asistencia Registrada!', 
+                    `Tu asistencia para ${claseData.nombre} ha sido registrada como: ${statusText}`);
+
+                // Detener escáner
+                if (this.isScanning) {
+                    this.stopScanner();
+                }
+            }
+
+            determineAttendanceStatus(timestamp, claseData) {
+                const time = timestamp;
+                const hour = time.getHours();
+                const minute = time.getMinutes();
+                const totalMinutes = hour * 60 + minute;
+
+                // Parsear hora de inicio de la clase
+                if (claseData.horaInicio) {
+                    const [startHour, startMinute] = claseData.horaInicio.split(':').map(Number);
+                    const classStart = startHour * 60 + startMinute;
+                    const lateThreshold = classStart + 15; // 15 minutos de tolerancia
+
+                    if (totalMinutes <= classStart + 5) { // 5 minutos de tolerancia para presente
+                        return 'presente';
+                    } else if (totalMinutes <= lateThreshold) {
+                        return 'tardia';
+                    } else {
+                        return 'ausente';
+                    }
+                }
+
+                // Si no hay hora específica, usar lógica general
+                return 'presente';
+            }
+
+            async sendAttendanceToServer(attendance) {
+                try {
+                    const response = await fetch('/api/asistencia/registrar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(attendance)
+                    });
+
+                    if (!response.ok) {
+                        console.warn('Error al enviar asistencia al servidor');
+                    }
+                } catch (error) {
+                    console.error('Error sending attendance:', error);
+                }
+            }
+
+            loadAttendanceHistory() {
+                const historyContainer = document.getElementById('attendanceHistory');
+                
+                if (this.attendanceHistory.length === 0) {
+                    historyContainer.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: ${this.constructor.name.includes('secondary') ? 'var(--secondary-color)' : '#6c757d'};">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                            <p>No tienes asistencias registradas aún.</p>
+                            <small>Escanea códigos QR de tus clases para ver tu historial aquí.</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const historyHTML = this.attendanceHistory.map(attendance => `
+                    <div class="attendance-item ${attendance.status}">
+                        <div>
+                            <h4>${attendance.claseName}</h4>
+                            <p><strong>Materia:</strong> ${attendance.materia}</p>
+                            <p><strong>Fecha:</strong> ${new Date(attendance.fecha).toLocaleDateString('es-ES')}</p>
+                            <p><strong>Hora de registro:</strong> ${attendance.hora}</p>
+                        </div>
+                        <div>
+                            <span class="status-badge status-${attendance.status}">
+                                ${attendance.status.charAt(0).toUpperCase() + attendance.status.slice(1)}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+
+                historyContainer.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>Total de asistencias:</strong> ${this.attendanceHistory.length}</p>
+                    </div>
+                    ${historyHTML}
+                `;
+            }
+
+            showAlert(message, type) {
+                const alertDiv = document.getElementById('result');
+                alertDiv.className = `alert alert-${type}`;
+                alertDiv.textContent = message;
+                alertDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    alertDiv.style.display = 'none';
+                }, 4000);
+            }
+
+            showModal(title, message) {
+                document.getElementById('modalTitulo').textContent = title;
+                document.getElementById('modalMensaje').textContent = message;
+                document.getElementById('modalConfirmacion').style.display = 'block';
+            }
+        }
+
+        // Inicializar la aplicación cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            new EstudianteManager();
+        });
+    </script>
+</body>
+</html>
