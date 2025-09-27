@@ -466,6 +466,13 @@
                                 <input type="tel" id="telefono" name="telefono" 
                                        placeholder="Número de teléfono">
                             </div>
+                             <div class="form-group">
+                                <label for="registro"><i class="fas fa-id-card"></i> Código de Registro:</label>
+                                <input type="text" id="registro" name="registro" required
+                                       placeholder="Código único de estudiante (ej: EST2024001)"
+                                       pattern="[A-Za-z0-9]{6,15}"
+                                       title="Código de 6 a 15 caracteres alfanuméricos">
+                            </div>
                             <div class="form-group">
                                 <label for="grupo"><i class="fas fa-users"></i> Grupo:</label>
                                 <select id="grupo" name="grupo" required>
@@ -481,6 +488,25 @@
                                 <i class="fas fa-save"></i> Registrar Estudiante
                             </button>
                         </div>
+                    </form>
+                </div>
+
+                <!-- Sección de búsqueda por código de registro -->
+                <div class="form-section">
+                    <h2><i class="fas fa-search"></i> Buscar Estudiante por Código</h2>
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;">
+                        <input type="text" id="searchRegistroCode" placeholder="Ingresa código de registro" 
+                               style="padding: 12px; border: 2px solid #ddd; border-radius: 8px; min-width: 250px;">
+                        <button id="searchStudentBtn" class="btn btn-info">
+                            <i class="fas fa-search"></i> Buscar Estudiante
+                        </button>
+                    </div>
+                    <div id="searchResult" style="display: none;"></div>
+                </div>
+
+                <div id="studentInfo" class="student-info" style="display: none;">
+                    <!-- Información del estudiante registrado -->
+                        
                     </form>
                 </div>
 
@@ -580,6 +606,12 @@
                 document.getElementById('modalOk').addEventListener('click', () => {
                     document.getElementById('modalConfirmacion').style.display = 'none';
                 });
+
+                // Búsqueda por código de registro
+                document.getElementById('searchStudentBtn').addEventListener('click', () => this.searchStudentByCode());
+                document.getElementById('searchRegistroCode').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.searchStudentByCode();
+                });
             }
 
             switchTab(tabName) {
@@ -607,6 +639,7 @@
                 const formData = new FormData(e.target);
                 const studentData = {
                     id: Date.now(),
+                    codigoRegistro: formData.get('registro'),
                     nombre: formData.get('nombre'),
                     apellidoPaterno: formData.get('apellidoPaterno'),
                     apellidoMaterno: formData.get('apellidoMaterno'),
@@ -625,6 +658,9 @@
                 localStorage.setItem('currentStudent', JSON.stringify(studentData));
                 this.currentStudent = studentData;
 
+                // Guardar en el registro general de estudiantes
+                this.saveStudentToRegistry(studentData);
+
                 // Mostrar información del estudiante
                 this.displayStudentInfo(studentData);
 
@@ -637,6 +673,22 @@
             }
 
             validateStudentData(data) {
+                if (!data.codigoRegistro || data.codigoRegistro.trim().length < 6) {
+                    this.showAlert('El código de registro debe tener al menos 6 caracteres', 'danger');
+                    return false;
+                }
+
+                if (data.codigoRegistro.trim().length > 15) {
+                    this.showAlert('El código de registro no puede exceder 15 caracteres', 'danger');
+                    return false;
+                }
+
+                // Verificar que el código no esté ya registrado
+                if (this.isRegistrationCodeExists(data.codigoRegistro)) {
+                    this.showAlert('Este código de registro ya está en uso', 'danger');
+                    return false;
+                }
+
                 if (!data.nombre || data.nombre.trim().length < 2) {
                     this.showAlert('El nombre debe tener al menos 2 caracteres', 'danger');
                     return false;
@@ -670,6 +722,92 @@
                 return emailRegex.test(email);
             }
 
+            isRegistrationCodeExists(codigo) {
+                // Verificar en localStorage si el código ya existe
+                const registeredStudents = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+                return registeredStudents.some(student => student.codigoRegistro === codigo.trim());
+            }
+
+            saveStudentToRegistry(student) {
+                // Guardar el estudiante en el registro general
+                const registeredStudents = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+                registeredStudents.push(student);
+                localStorage.setItem('registeredStudents', JSON.stringify(registeredStudents));
+            }
+
+            getStudentByRegistrationCode(codigo) {
+                // Obtener estudiante por código de registro
+                const registeredStudents = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+                return registeredStudents.find(student => student.codigoRegistro === codigo.trim());
+            }
+
+            searchStudentByCode() {
+                const codigo = document.getElementById('searchRegistroCode').value.trim();
+                const resultDiv = document.getElementById('searchResult');
+                
+                if (!codigo) {
+                    this.showAlert('Por favor ingresa un código de registro', 'danger');
+                    return;
+                }
+
+                const student = this.getStudentByRegistrationCode(codigo);
+                
+                if (student) {
+                    const grupoNames = {
+                        '1': 'Grupo A - Mañana',
+                        '2': 'Grupo B - Tarde',
+                        '3': 'Grupo C - Nocturno'
+                    };
+
+                    resultDiv.innerHTML = `
+                        <div style="background: #e8f5e8; border: 1px solid #c3e6c3; border-radius: 10px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: var(--success-color); margin-bottom: 15px;">
+                                <i class="fas fa-user-check"></i> Estudiante Encontrado
+                            </h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                                <p><strong>Código:</strong> <span style="color: var(--primary-color); font-family: monospace;">${student.codigoRegistro}</span></p>
+                                <p><strong>Nombre:</strong> ${student.nombre} ${student.apellidoPaterno} ${student.apellidoMaterno}</p>
+                                <p><strong>Email:</strong> ${student.email}</p>
+                                <p><strong>Teléfono:</strong> ${student.telefono || 'No especificado'}</p>
+                                <p><strong>Grupo:</strong> ${grupoNames[student.grupo]}</p>
+                                <p><strong>Fecha de Registro:</strong> ${new Date(student.fechaRegistro).toLocaleDateString('es-ES')}</p>
+                            </div>
+                            <div style="text-align: center; margin-top: 15px;">
+                                <button onclick="estudianteManager.setCurrentStudent('${student.codigoRegistro}')" class="btn btn-success">
+                                    <i class="fas fa-user-cog"></i> Usar como Estudiante Activo
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    resultDiv.innerHTML = `
+                        <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 10px; padding: 20px; margin: 20px 0; text-align: center;">
+                            <h3 style="color: var(--danger-color);">
+                                <i class="fas fa-user-times"></i> Estudiante No Encontrado
+                            </h3>
+                            <p>No se encontró ningún estudiante con el código: <strong>${codigo}</strong></p>
+                            <p>Verifica que el código sea correcto o registra al estudiante primero.</p>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                }
+
+                // Limpiar campo de búsqueda
+                document.getElementById('searchRegistroCode').value = '';
+            }
+
+            setCurrentStudent(codigoRegistro) {
+                const student = this.getStudentByRegistrationCode(codigoRegistro);
+                if (student) {
+                    this.currentStudent = student;
+                    localStorage.setItem('currentStudent', JSON.stringify(student));
+                    this.displayStudentInfo(student);
+                    this.showModal('Estudiante Activo', 
+                        `${student.nombre} ${student.apellidoPaterno} ahora es el estudiante activo.`);
+                }
+            }
+
             displayStudentInfo(student) {
                 const infoDiv = document.getElementById('studentInfo');
                 const grupoNames = {
@@ -680,6 +818,7 @@
 
                 infoDiv.innerHTML = `
                     <h3><i class="fas fa-user-check"></i> Estudiante Registrado</h3>
+                    <p><strong>Código de Registro:</strong> <span style="color: var(--primary-color); font-family: monospace; font-size: 1.1em;">${student.codigoRegistro}</span></p>
                     <p><strong>Nombre Completo:</strong> ${student.nombre} ${student.apellidoPaterno} ${student.apellidoMaterno}</p>
                     <p><strong>Email:</strong> ${student.email}</p>
                     <p><strong>Teléfono:</strong> ${student.telefono || 'No especificado'}</p>
@@ -960,9 +1099,12 @@
             }
         }
 
+        // Variable global para acceso desde botones
+        let estudianteManager;
+
         // Inicializar la aplicación cuando se carga la página
         document.addEventListener('DOMContentLoaded', () => {
-            new EstudianteManager();
+            estudianteManager = new EstudianteManager();
         });
     </script>
 </body>

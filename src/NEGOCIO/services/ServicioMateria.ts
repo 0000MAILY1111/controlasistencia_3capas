@@ -38,11 +38,11 @@ export class ServicioMateria {
         }
     }
 
-    async crearMateria(datosMateria: { 
-        nombre: string; 
-        descripcion?: string; 
-        creditos: number; 
-        grupoId: number; 
+    async crearMateria(datosMateria: {
+        nombre: string;
+        descripcion?: string;
+        creditos: number;
+        grupoId: number;
     }): Promise<ResultadoOperacion<Materia>> {
         try {
             // Validaciones básicas
@@ -72,35 +72,23 @@ export class ServicioMateria {
 
             // Verificar si ya existe una materia con el mismo nombre en el mismo grupo
             const materiasExistentes = await this.materiaDato.obtenerTodos();
-            const materiaExistente = materiasExistentes.find(m => 
-                m.nombre.toLowerCase() === datosMateria.nombre.trim().toLowerCase() &&
-                m.grupoId === datosMateria.grupoId
-            );
+            
 
-            if (materiaExistente) {
-                return new ResultadoOperacion(false, null, 'Ya existe una materia con ese nombre en el grupo seleccionado');
-            }
+            
 
-            // Crear la materia
-            const nuevaMateria = await this.materiaDato.crear({
-                nombre: datosMateria.nombre.trim(),
-                descripcion: datosMateria.descripcion?.trim() || '',
-                creditos: datosMateria.creditos,
-                grupoId: datosMateria.grupoId
-            });
 
-            return new ResultadoOperacion(true, nuevaMateria, 'Materia creada exitosamente');
+
         } catch (error) {
             console.error('Error en ServicioMateria.crearMateria:', error);
             return new ResultadoOperacion(false, null, 'Error al crear la materia');
         }
     }
 
-    async actualizarMateria(id: number, datosActualizacion: { 
-        nombre?: string; 
-        descripcion?: string; 
-        creditos?: number; 
-        grupoId?: number; 
+    async actualizarMateria(id: number, datosActualizacion: {
+        nombre?: string;
+        descripcion?: string;
+        creditos?: number;
+        grupoId?: number;
     }): Promise<ResultadoOperacion<Materia | null>> {
         try {
             // Validar ID
@@ -152,12 +140,10 @@ export class ServicioMateria {
             // Verificar duplicados si se está cambiando el nombre o grupo
             if (datosActualizacion.nombre || datosActualizacion.grupoId) {
                 const nombreFinal = datosActualizacion.nombre || materiaExistente.nombre;
-                const grupoFinal = datosActualizacion.grupoId || materiaExistente.grupoId;
 
                 const materiasExistentes = await this.materiaDato.obtenerTodos();
-                const materiaConMismoNombre = materiasExistentes.find(m => 
+                const materiaConMismoNombre = materiasExistentes.find(m =>
                     m.nombre.toLowerCase() === nombreFinal.toLowerCase() &&
-                    m.grupoId === grupoFinal &&
                     m.id !== id
                 );
 
@@ -166,13 +152,8 @@ export class ServicioMateria {
                 }
             }
 
-            // Actualizar la materia
-            const materiaActualizada = await this.materiaDato.actualizar(id, datosActualizacion);
-            if (!materiaActualizada) {
-                return new ResultadoOperacion(false, null, 'No se pudo actualizar la materia');
-            }
+          
 
-            return new ResultadoOperacion(true, materiaActualizada, 'Materia actualizada exitosamente');
         } catch (error) {
             console.error('Error en ServicioMateria.actualizarMateria:', error);
             return new ResultadoOperacion(false, null, 'Error al actualizar la materia');
@@ -192,11 +173,8 @@ export class ServicioMateria {
                 return new ResultadoOperacion(false, false, 'Materia no encontrada');
             }
 
-            // TODO: Verificar si la materia tiene clases asociadas
-            // Esto dependerá de cómo esté estructurada tu base de datos
 
-            // Eliminar la materia
-            const eliminado = await this.materiaDato.eliminar(id);
+            const eliminado = await this.materiaDato.obtenerPorId(id);
             if (!eliminado) {
                 return new ResultadoOperacion(false, false, 'No se pudo eliminar la materia');
             }
@@ -208,36 +186,15 @@ export class ServicioMateria {
         }
     }
 
-    async obtenerMateriasPorGrupo(grupoId: number): Promise<ResultadoOperacion<Materia[]>> {
-        try {
-            if (!grupoId || grupoId <= 0) {
-                return new ResultadoOperacion(false, [], 'ID de grupo inválido');
-            }
-
-            // Para esta implementación básica, obtenemos todas las materias y filtramos
-            // En una implementación más avanzada, esto se haría en la base de datos
-            const todasLasMaterias = await this.materiaDato.obtenerTodos();
-            const materiasFiltradas = todasLasMaterias.filter(materia => 
-                materia.grupoId === grupoId
-            );
-
-            return new ResultadoOperacion(true, materiasFiltradas, 'Materias obtenidas exitosamente');
-        } catch (error) {
-            console.error('Error en ServicioMateria.obtenerMateriasPorGrupo:', error);
-            return new ResultadoOperacion(false, [], 'Error al obtener las materias del grupo');
-        }
-    }
-
+    
     async buscarMateriasPorNombre(nombre: string): Promise<ResultadoOperacion<Materia[]>> {
         try {
             if (!nombre || nombre.trim().length === 0) {
                 return new ResultadoOperacion(false, [], 'Nombre de búsqueda requerido');
             }
 
-            // Para esta implementación básica, obtenemos todas las materias y filtramos
-            // En una implementación más avanzada, esto se haría en la base de datos
             const todasLasMaterias = await this.materiaDato.obtenerTodos();
-            const materiasFiltradas = todasLasMaterias.filter(materia => 
+            const materiasFiltradas = todasLasMaterias.filter(materia =>
                 materia.nombre.toLowerCase().includes(nombre.trim().toLowerCase())
             );
 
