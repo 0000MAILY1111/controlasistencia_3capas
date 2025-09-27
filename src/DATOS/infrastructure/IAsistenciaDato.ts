@@ -1,6 +1,5 @@
 import { Asistencia } from "../Asistencia";
 
-
 export interface IAsistenciaDato {
     guardar(asistencia: Asistencia): Promise<void>;
     obtenerPorClase(claseId: number): Promise<Asistencia[]>;

@@ -14,7 +14,6 @@ export class GrupoDatoPostgres implements IGrupoDato {
         try {
             const query = 'SELECT id, nombre FROM grupos ORDER BY nombre';
             const result = await this.pool.query(query);
-            
             return result.rows.map(row => new Grupo(
                 row.id,
                 row.nombre
@@ -33,7 +32,6 @@ export class GrupoDatoPostgres implements IGrupoDato {
             if (result.rows.length === 0) {
                 return null;
             }
-
             const row = result.rows[0];
             return new Grupo(
                 row.id,
@@ -67,7 +65,6 @@ export class GrupoDatoPostgres implements IGrupoDato {
 
     async actualizar(id: number, grupo: Partial<Omit<Grupo, 'id'>>): Promise<Grupo | null> {
         try {
-            // Construir la consulta dinámicamente basada en los campos proporcionados
             const campos = [];
             const valores: any[] = [];
             let contador = 1;

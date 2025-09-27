@@ -1,6 +1,5 @@
 import { IAsistencia, IClase, IEstudiante } from '../types/asistencia.types';
 
-
 interface IAsistenciaViewProps {
     asistencias: IAsistencia[];
     clases: IClase[];

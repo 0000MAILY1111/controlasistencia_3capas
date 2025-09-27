@@ -4,7 +4,7 @@ export class Asistencia  {
     public fechaRegistro: Date;
     public horaRegistro: string;
     public qr_verificado?: string;
-
+    
     constructor(
         id: number,
         claseId: number,

@@ -17,22 +17,17 @@ export class ControladorAsistencia {
     public registrarAsistencia = async (req: Request, res: Response): Promise<void> => {
         try {
             const { estudianteId, claseId } = req.body;
-
-            // Validar datos
             const datosValidos = this.validador.validarRegistroAsistencia(estudianteId, claseId);
             if (!datosValidos) {
                 res.status(400).json({ error: 'Datos de asistencia inválidos' });
                 return;
             }
 
-            // Registrar asistencia
             const asistencia = await this.servicioAsistencia.registrarAsistencia(estudianteId, claseId);
-            
-            // Notificar
             await this.servicioNotificacion.notificarRegistroAsistencia(asistencia);
 
             res.status(201).json(asistencia);
-        } catch (error) {
+        }   catch (error) {
             console.error('Error al registrar asistencia:', error);
             res.status(500).json({ error: 'Error al registrar asistencia' });
         }

@@ -57,16 +57,6 @@ app.get('/estudiantes', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/estudiantes.html'));
 });
 
-// Ruta para reportes/eventos
-app.get('/events', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
-
-// Ruta para eventos/reportes
-app.get('/events', (req, res) => {
-  res.sendFile(path.join(__dirname, 'views/resources'));
-});
-
 // Ruta para visitantes/invitados
 app.get('/visitors', (req, res) => {
   res.sendFile(path.join(__dirname, 'views/resources'));

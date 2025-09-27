@@ -16,14 +16,12 @@ export class ClaseControladorNegocio {
         try {
             const { nombre, materiaId, fecha, horaInicio, horaFin } = req.body;
 
-            // Validar datos
             const datosValidos = this.validador.validarCreacionClase(nombre, materiaId, fecha, horaInicio, horaFin);
             if (!datosValidos.esValido) {
                 res.status(400).json({ error: datosValidos.mensaje });
                 return;
             }
 
-            // Crear clase
             const nuevaClase = await this.servicioClase.crearClase({
                 nombre,
                 materiaId,
@@ -52,19 +50,16 @@ export class ClaseControladorNegocio {
     public obtenerClasePorId = async (req: Request, res: Response): Promise<void> => {
         try {
             const claseId = parseInt(req.params.id);
-            
             if (isNaN(claseId)) {
                 res.status(400).json({ error: 'ID de clase inválido' });
                 return;
             }
 
             const clase = await this.servicioClase.obtenerClasePorId(claseId);
-            
             if (!clase) {
                 res.status(404).json({ error: 'Clase no encontrada' });
                 return;
             }
-
             res.json(clase);
         } catch (error) {
             console.error('Error al obtener clase:', error);
@@ -82,7 +77,6 @@ export class ClaseControladorNegocio {
                 return;
             }
 
-            // Validar datos
             const datosValidos = this.validador.validarActualizacionClase(nombre, materiaId, fecha, horaInicio, horaFin);
             if (!datosValidos.esValido) {
                 res.status(400).json({ error: datosValidos.mensaje });
@@ -101,7 +95,6 @@ export class ClaseControladorNegocio {
                 res.status(404).json({ error: 'Clase no encontrada' });
                 return;
             }
-
             res.json(claseActualizada);
         } catch (error) {
             console.error('Error al actualizar clase:', error);
