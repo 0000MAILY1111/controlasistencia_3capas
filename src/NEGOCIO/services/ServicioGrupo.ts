@@ -38,7 +38,11 @@ export class ServicioGrupo {
         }
     }
 
-    async crearGrupo(datosGrupo: { nombre: string }): Promise<ResultadoOperacion<Grupo>> {
+    async crearGrupo(datosGrupo: { 
+        nombre: string; 
+        descripcion?: string; 
+        sigla?: string; 
+    }): Promise<ResultadoOperacion<Grupo>> {
         try {
             if (!datosGrupo.nombre || datosGrupo.nombre.trim().length === 0) {
                 return new ResultadoOperacion(false, null, 'El nombre del grupo es requerido');
@@ -60,18 +64,26 @@ export class ServicioGrupo {
                 return new ResultadoOperacion(false, null, 'Ya existe un grupo con ese nombre');
             }
 
+            // Crear el nuevo grupo
             const nuevoGrupo = await this.grupoDato.crear({
-                nombre: datosGrupo.nombre.trim()
+                nombre: datosGrupo.nombre.trim(),
+                descripcion: datosGrupo.descripcion?.trim() || '',
+                sigla: datosGrupo.sigla?.trim() || this.generarSigla(datosGrupo.nombre.trim())
             });
 
             return new ResultadoOperacion(true, nuevoGrupo, 'Grupo creado exitosamente');
+
         } catch (error) {
             console.error('Error en ServicioGrupo.crearGrupo:', error);
             return new ResultadoOperacion(false, null, 'Error al crear el grupo');
         }
     }
 
-    async actualizarGrupo(id: number, datosActualizacion: { nombre?: string }): Promise<ResultadoOperacion<Grupo | null>> {
+    async actualizarGrupo(id: number, datosActualizacion: { 
+        nombre?: string; 
+        descripcion?: string; 
+        sigla?: string; 
+    }): Promise<ResultadoOperacion<Grupo | null>> {
         try {
             if (!id || id <= 0) {
                 return new ResultadoOperacion(false, null, 'ID de grupo inválido');
@@ -104,6 +116,17 @@ export class ServicioGrupo {
                 }
 
                 datosActualizacion.nombre = datosActualizacion.nombre.trim();
+            }
+
+            if (datosActualizacion.descripcion !== undefined) {
+                datosActualizacion.descripcion = datosActualizacion.descripcion.trim();
+            }
+
+            if (datosActualizacion.sigla !== undefined) {
+                if (datosActualizacion.sigla.trim().length > 10) {
+                    return new ResultadoOperacion(false, null, 'La sigla no puede exceder 10 caracteres');
+                }
+                datosActualizacion.sigla = datosActualizacion.sigla.trim().toUpperCase();
             }
 
             const grupoActualizado = await this.grupoDato.actualizar(id, datosActualizacion);
@@ -157,6 +180,18 @@ export class ServicioGrupo {
         } catch (error) {
             console.error('Error en ServicioGrupo.buscarGruposPorNombre:', error);
             return new ResultadoOperacion(false, [], 'Error al buscar grupos');
+        }
+    }
+
+    private generarSigla(nombre: string): string {
+        // Generar sigla basada en las primeras letras de cada palabra
+        const palabras = nombre.trim().split(/\s+/);
+        if (palabras.length === 1) {
+            // Si es una sola palabra, tomar las primeras 3 letras
+            return palabras[0].substring(0, 3).toUpperCase();
+        } else {
+            // Si son múltiples palabras, tomar la primera letra de cada una
+            return palabras.map(palabra => palabra.charAt(0).toUpperCase()).join('').substring(0, 5);
         }
     }
 }

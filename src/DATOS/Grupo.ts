@@ -1,4 +1,4 @@
-export class Grupo   {
+export class Grupo {
     public id: number;
     public nombre: string;
     public descripcion: string;
@@ -7,13 +7,12 @@ export class Grupo   {
     constructor(
         id: number,
         nombre: string,
-        descripcion: string,
-        sigla: string
+        descripcion: string = '',
+        sigla: string = ''
     ) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.sigla = sigla;
     }
-  
 }

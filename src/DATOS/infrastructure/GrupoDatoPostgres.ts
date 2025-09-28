@@ -1,93 +1,137 @@
 import { Pool } from 'pg';
 import { Grupo } from '../Grupo';
 import { IGrupoDato } from './IGrupoDato';
-import { ConexionPostgres } from '../ConexionPostgrees';
+import { connectDB } from '../../config/database/db';
 
 export class GrupoDatoPostgres implements IGrupoDato {
-    private pool: Pool;
+    private static pool: Pool | null = null;
 
-    constructor() {
-        this.pool = ConexionPostgres.obtener();
+    private async getPool(): Promise<Pool> {
+        if (!GrupoDatoPostgres.pool) {
+            GrupoDatoPostgres.pool = await connectDB();
+        }
+        return GrupoDatoPostgres.pool;
     }
 
     async obtenerTodos(): Promise<Grupo[]> {
         try {
-            const query = 'SELECT id, nombre FROM grupos ORDER BY nombre';
-            const result = await this.pool.query(query);
+            const pool = await this.getPool();
+            const query = `
+                SELECT id, nombre, descripcion, sigla
+                FROM grupos 
+                ORDER BY nombre ASC
+            `;
+            const result = await pool.query(query);
+            
             return result.rows.map(row => new Grupo(
                 row.id,
-                row.nombre
+                row.nombre,
+                row.descripcion || '',
+                row.sigla || ''
             ));
         } catch (error) {
-            console.error('Error al obtener grupos:', error);
+            console.error('Error en GrupoDatoPostgres.obtenerTodos:', error);
             throw new Error('Error al obtener los grupos de la base de datos');
         }
     }
 
     async obtenerPorId(id: number): Promise<Grupo | null> {
         try {
-            const query = 'SELECT id, nombre FROM grupos WHERE id = $1';
-            const result = await this.pool.query(query, [id]);
+            const pool = await this.getPool();
+            const query = `
+                SELECT id, nombre, descripcion, sigla
+                FROM grupos 
+                WHERE id = $1
+            `;
+            const result = await pool.query(query, [id]);
             
             if (result.rows.length === 0) {
                 return null;
             }
+
             const row = result.rows[0];
             return new Grupo(
                 row.id,
-                row.nombre
+                row.nombre,
+                row.descripcion || '',
+                row.sigla || ''
             );
         } catch (error) {
-            console.error('Error al obtener grupo por ID:', error);
+            console.error('Error en GrupoDatoPostgres.obtenerPorId:', error);
             throw new Error('Error al obtener el grupo de la base de datos');
         }
     }
 
-    async crear(grupo: Omit<Grupo, 'id'>): Promise<Grupo> {
+    async crear(datos: Omit<Grupo, 'id'>): Promise<Grupo> {
         try {
+            const pool = await this.getPool();
             const query = `
-                INSERT INTO grupos (nombre) 
-                VALUES ($1) 
-                RETURNING id, nombre
+                INSERT INTO grupos (nombre, descripcion, sigla)
+                VALUES ($1, $2, $3)
+                RETURNING id, nombre, descripcion, sigla
             `;
-            const result = await this.pool.query(query, [grupo.nombre]);
+            const values = [
+                datos.nombre,
+                datos.descripcion || '',
+                datos.sigla || ''
+            ];
             
+            const result = await pool.query(query, values);
             const row = result.rows[0];
+            
             return new Grupo(
                 row.id,
-                row.nombre
+                row.nombre,
+                row.descripcion || '',
+                row.sigla || ''
             );
         } catch (error) {
-            console.error('Error al crear grupo:', error);
+            console.error('Error en GrupoDatoPostgres.crear:', error);
+            if (error.code === '23505') { // Unique constraint violation
+                throw new Error('Ya existe un grupo con ese nombre o sigla');
+            }
             throw new Error('Error al crear el grupo en la base de datos');
         }
     }
 
-    async actualizar(id: number, grupo: Partial<Omit<Grupo, 'id'>>): Promise<Grupo | null> {
+    async actualizar(id: number, datos: Partial<Omit<Grupo, 'id'>>): Promise<Grupo | null> {
         try {
-            const campos = [];
-            const valores: any[] = [];
-            let contador = 1;
+            const pool = await this.getPool();
+            const setClauses: string[] = [];
+            const values: any[] = [];
+            let paramCount = 1;
 
-            if (grupo.nombre !== undefined) {
-                campos.push(`nombre = $${contador}`);
-                valores.push(grupo.nombre);
-                contador++;
+            if (datos.nombre !== undefined) {
+                setClauses.push(`nombre = $${paramCount}`);
+                values.push(datos.nombre);
+                paramCount++;
             }
 
-            if (campos.length === 0) {
-                throw new Error('No se proporcionaron campos para actualizar');
+            if (datos.descripcion !== undefined) {
+                setClauses.push(`descripcion = $${paramCount}`);
+                values.push(datos.descripcion);
+                paramCount++;
             }
 
-            valores.push(id);
+            if (datos.sigla !== undefined) {
+                setClauses.push(`sigla = $${paramCount}`);
+                values.push(datos.sigla);
+                paramCount++;
+            }
+
+            if (setClauses.length === 0) {
+                return this.obtenerPorId(id);
+            }
+
+            values.push(id);
             const query = `
                 UPDATE grupos 
-                SET ${campos.join(', ')}, updated_at = CURRENT_TIMESTAMP
-                WHERE id = $${contador}
-                RETURNING id, nombre
+                SET ${setClauses.join(', ')}
+                WHERE id = $${paramCount}
+                RETURNING id, nombre, descripcion, sigla
             `;
 
-            const result = await this.pool.query(query, valores);
+            const result = await pool.query(query, values);
             
             if (result.rows.length === 0) {
                 return null;
@@ -96,55 +140,29 @@ export class GrupoDatoPostgres implements IGrupoDato {
             const row = result.rows[0];
             return new Grupo(
                 row.id,
-                row.nombre
+                row.nombre,
+                row.descripcion || '',
+                row.sigla || ''
             );
         } catch (error) {
-            console.error('Error al actualizar grupo:', error);
+            console.error('Error en GrupoDatoPostgres.actualizar:', error);
+            if (error.code === '23505') { // Unique constraint violation
+                throw new Error('Ya existe un grupo con ese nombre o sigla');
+            }
             throw new Error('Error al actualizar el grupo en la base de datos');
         }
     }
 
     async eliminar(id: number): Promise<boolean> {
         try {
+            const pool = await this.getPool();
             const query = 'DELETE FROM grupos WHERE id = $1';
-            const result = await this.pool.query(query, [id]);
+            const result = await pool.query(query, [id]);
             
-            return result.rowCount !== null && result.rowCount > 0;
+            return result.rowCount > 0;
         } catch (error) {
-            console.error('Error al eliminar grupo:', error);
+            console.error('Error en GrupoDatoPostgres.eliminar:', error);
             throw new Error('Error al eliminar el grupo de la base de datos');
-        }
-    }
-
-    async obtenerPorNombre(nombre: string): Promise<Grupo | null> {
-        try {
-            const query = 'SELECT id, nombre FROM grupos WHERE nombre ILIKE $1';
-            const result = await this.pool.query(query, [nombre]);
-            
-            if (result.rows.length === 0) {
-                return null;
-            }
-
-            const row = result.rows[0];
-            return new Grupo(
-                row.id,
-                row.nombre
-            );
-        } catch (error) {
-            console.error('Error al obtener grupo por nombre:', error);
-            throw new Error('Error al obtener el grupo de la base de datos');
-        }
-    }
-
-    async existeGrupo(nombre: string): Promise<boolean> {
-        try {
-            const query = 'SELECT 1 FROM grupos WHERE nombre ILIKE $1 LIMIT 1';
-            const result = await this.pool.query(query, [nombre]);
-            
-            return result.rows.length > 0;
-        } catch (error) {
-            console.error('Error al verificar existencia de grupo:', error);
-            throw new Error('Error al verificar la existencia del grupo');
         }
     }
 }

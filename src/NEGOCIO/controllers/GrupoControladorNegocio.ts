@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
-import { ServicioGrupo } from '../services/ServicioGrupo';
+import { ServicioGrupoSimple } from '../services/ServicioGrupoSimple';
 import { ValidadorGrupo } from '../validators/ValidadorGrupo';
 
 export class GrupoControladorNegocio {
-    private servicioGrupo: ServicioGrupo;
+    private servicioGrupo: ServicioGrupoSimple;
     private validador: ValidadorGrupo;
 
     constructor() {
-        this.servicioGrupo = new ServicioGrupo();
+        this.servicioGrupo = new ServicioGrupoSimple();
         this.validador = new ValidadorGrupo();
     }
 
