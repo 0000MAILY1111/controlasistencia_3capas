@@ -386,11 +386,7 @@
                                    placeholder="Ej: GA-M" maxlength="10">
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="descripcion"><i class="fas fa-align-left"></i> Descripción:</label>
-                        <textarea id="descripcion" name="descripcion" 
-                                  placeholder="Descripción del grupo (opcional)"></textarea>
-                    </div>
+                   
                     <div style="text-align: center; margin-top: 20px;">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i> Crear Grupo
@@ -447,10 +443,7 @@
                     <label for="editSigla"><i class="fas fa-code"></i> Sigla:</label>
                     <input type="text" id="editSigla" required maxlength="10">
                 </div>
-                <div class="form-group">
-                    <label for="editDescripcion"><i class="fas fa-align-left"></i> Descripción:</label>
-                    <textarea id="editDescripcion"></textarea>
-                </div>
+                
                 <div style="margin-top: 20px; text-align: center;">
                     <button type="submit" class="btn btn-success">
                         <i class="fas fa-save"></i> Guardar Cambios
@@ -528,9 +521,8 @@
                 
                 const formData = new FormData(e.target);
                 const grupoData = {
-                    nombre: formData.get('nombre').trim(),
-                    sigla: formData.get('sigla').trim().toUpperCase(),
-                    descripcion: formData.get('descripcion').trim()
+                    nombre: formData.get('nombre')?.trim() || '',
+                    sigla: formData.get('sigla')?.trim().toUpperCase() || ''
                 };
 
                 // Validaciones básicas
@@ -622,9 +614,7 @@
                                 <div class="grupo-sigla">${grupo.sigla}</div>
                             </div>
                         </div>
-                        <div class="grupo-descripcion">
-                            ${grupo.descripcion || '<em>Sin descripción</em>'}
-                        </div>
+                        
                         <div class="grupo-actions">
                             <button onclick="grupoManager.editarGrupo(${grupo.id})" class="btn btn-warning">
                                 <i class="fas fa-edit"></i> Editar
@@ -646,7 +636,6 @@
                 document.getElementById('editId').value = grupo.id;
                 document.getElementById('editNombre').value = grupo.nombre;
                 document.getElementById('editSigla').value = grupo.sigla;
-                document.getElementById('editDescripcion').value = grupo.descripcion || '';
 
                 document.getElementById('modalEditar').style.display = 'block';
             }
@@ -657,8 +646,7 @@
                 const id = document.getElementById('editId').value;
                 const grupoData = {
                     nombre: document.getElementById('editNombre').value.trim(),
-                    sigla: document.getElementById('editSigla').value.trim().toUpperCase(),
-                    descripcion: document.getElementById('editDescripcion').value.trim()
+                    sigla: document.getElementById('editSigla').value.trim().toUpperCase()
                 };
 
                 try {

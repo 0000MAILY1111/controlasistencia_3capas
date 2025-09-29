@@ -577,13 +577,8 @@
 
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script type="module">
-        // Simulación de datos
-        const materias = [
-            { id: 1, nombre: 'Matemáticas' },
-            { id: 2, nombre: 'Física' },
-            { id: 3, nombre: 'Química' },
-            { id: 4, nombre: 'Historia' }
-        ];
+        // Variable para almacenar las materias cargadas desde la API
+        let materias = [];
 
         let clases = [
             {
@@ -609,7 +604,37 @@
                 this.container = document.getElementById('root-clases');
                 this.claseSeleccionada = null;
                 this.eventosModalConfigurados = false;
+                this.init();
+            }
+
+            async init() {
+                await this.cargarMaterias();
                 this.render();
+            }
+
+            async cargarMaterias() {
+                try {
+                    const response = await fetch('/api/materias');
+                    if (response.ok) {
+                        const result = await response.json();
+                        materias = result.exito ? result.datos : [];
+                    } else {
+                        materias = [];
+                    }
+                } catch (error) {
+                    console.error('Error al cargar materias:', error);
+                    materias = [];
+                }
+
+                // Si no hay materias en la API, usar datos mock como respaldo
+                if (materias.length === 0) {
+                    materias = [
+                        { id: 1, nombre: 'Matemáticas' },
+                        { id: 2, nombre: 'Física' },
+                        { id: 3, nombre: 'Química' },
+                        { id: 4, nombre: 'Historia' }
+                    ];
+                }
             }
 
             render() {
@@ -625,7 +650,15 @@
 
             renderFormulario() {
                 const clase = this.claseSeleccionada;
-                const fechaFormateada = clase ? clase.fecha.toISOString().split('T')[0] : '';
+                // Corregir el formateo de fecha para evitar problemas de timezone
+                let fechaFormateada = '';
+                if (clase) {
+                    const fecha = clase.fecha;
+                    const year = fecha.getFullYear();
+                    const month = String(fecha.getMonth() + 1).padStart(2, '0');
+                    const day = String(fecha.getDate()).padStart(2, '0');
+                    fechaFormateada = `${year}-${month}-${day}`;
+                }
                 
                 return `
                     <div class="seccion-formulario">
@@ -702,6 +735,28 @@
                     `;
                 }
 
+                // Ordenar las clases: hoy primero, luego futuras, luego pasadas
+                const clasesOrdenadas = [...clases].sort((a, b) => {
+                    const esHoyA = this.esFechaHoy(a.fecha);
+                    const esHoyB = this.esFechaHoy(b.fecha);
+                    const esPasadoA = this.esClasePasada(a);
+                    const esPasadoB = this.esClasePasada(b);
+
+                    // Prioridad: hoy > futuro > pasado
+                    if (esHoyA && !esHoyB) return -1;
+                    if (!esHoyA && esHoyB) return 1;
+                    if (esHoyA && esHoyB) {
+                        // Si ambas son de hoy, ordenar por hora de inicio
+                        return a.horaInicio.localeCompare(b.horaInicio);
+                    }
+
+                    if (esPasadoA && !esPasadoB) return 1;
+                    if (!esPasadoA && esPasadoB) return -1;
+
+                    // Si ambas son futuras o ambas son pasadas, ordenar por fecha
+                    return new Date(a.fecha) - new Date(b.fecha);
+                });
+
                 return `
                     <div class="seccion-listado">
                         <h2><i class="fas fa-list"></i> Clases Registradas (${clases.length})</h2>
@@ -718,7 +773,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${clases.map(clase => this.renderFilaClase(clase)).join('')}
+                                    ${clasesOrdenadas.map(clase => this.renderFilaClase(clase)).join('')}
                                 </tbody>
                             </table>
                         </div>
@@ -736,7 +791,7 @@
 
                 const duracion = this.calcularDuracion(clase.horaInicio, clase.horaFin);
                 const esHoy = this.esFechaHoy(clase.fecha);
-                const esPasado = clase.fecha < new Date() && !esHoy;
+                const esPasado = this.esClasePasada(clase);
 
                 return `
                     <tr class="fila-clase ${esHoy ? 'clase-hoy' : ''} ${esPasado ? 'clase-pasada' : ''}">
@@ -829,13 +884,27 @@
                         const materiaId = parseInt(document.getElementById('materia').value);
                         const materia = materias.find(m => m.id === materiaId);
                         
+                        // Validar horarios antes de crear la clase
+                        const horaInicio = document.getElementById('horaInicio').value;
+                        const horaFin = document.getElementById('horaFin').value;
+                        
+                        if (!this.validarHorarios(horaInicio, horaFin)) {
+                            alert('Error: La hora de fin debe ser posterior a la hora de inicio.');
+                            return;
+                        }
+                        
+                        // Corregir el manejo de fecha para evitar problemas de timezone
+                        const fechaInput = document.getElementById('fecha').value;
+                        const [year, month, day] = fechaInput.split('-').map(Number);
+                        const fechaClase = new Date(year, month - 1, day); // month - 1 porque los meses en JS van de 0-11
+                        
                         const nuevaClase = {
                             id: this.claseSeleccionada ? this.claseSeleccionada.id : Date.now(),
                             nombre: document.getElementById('nombre').value.trim(),
                             materia: materia,
-                            fecha: new Date(document.getElementById('fecha').value),
-                            horaInicio: document.getElementById('horaInicio').value,
-                            horaFin: document.getElementById('horaFin').value
+                            fecha: fechaClase,
+                            horaInicio: horaInicio,
+                            horaFin: horaFin
                         };
 
                         const esNuevaClase = !this.claseSeleccionada;
@@ -877,7 +946,19 @@
 
                 const minutosInicio = horaIni * 60 + minutoIni;
                 const minutosFin = horaFinal * 60 + minutoFinal;
-                const duracionMinutos = minutosFin - minutosInicio;
+                
+                let duracionMinutos = minutosFin - minutosInicio;
+                
+                // Si la duración es negativa, significa que cruza medianoche o hay un error
+                if (duracionMinutos <= 0) {
+                    // Si cruza medianoche (ej: 23:00 - 01:00)
+                    duracionMinutos = (24 * 60) - minutosInicio + minutosFin;
+                    
+                    // Si aún es muy grande (más de 12 horas), probablemente sea un error
+                    if (duracionMinutos > 12 * 60) {
+                        return 'Error en horario';
+                    }
+                }
 
                 const horas = Math.floor(duracionMinutos / 60);
                 const minutos = duracionMinutos % 60;
@@ -889,11 +970,46 @@
 
             esFechaHoy(fecha) {
                 const hoy = new Date();
-                return fecha.toDateString() === hoy.toDateString();
+                const fechaHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+                const fechaComparar = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+                return fechaComparar.getTime() === fechaHoy.getTime();
+            }
+
+            esClasePasada(clase) {
+                const ahora = new Date();
+                const fechaClase = new Date(clase.fecha);
+                
+                // Normalizar fechas para comparación (solo año, mes, día)
+                const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+                const fechaClaseNormalizada = new Date(fechaClase.getFullYear(), fechaClase.getMonth(), fechaClase.getDate());
+                
+                // Si es una fecha anterior, definitivamente es pasada
+                if (fechaClaseNormalizada.getTime() < hoy.getTime()) {
+                    return true;
+                }
+                
+                // Si es hoy, verificar si ya pasó la hora de fin
+                if (fechaClaseNormalizada.getTime() === hoy.getTime()) {
+                    const [horaFin, minutoFin] = clase.horaFin.split(':').map(Number);
+                    const horaFinClase = new Date();
+                    horaFinClase.setHours(horaFin, minutoFin, 0, 0);
+                    
+                    return ahora > horaFinClase;
+                }
+                
+                // Si es una fecha futura, no es pasada
+                return false;
             }
 
             generarQRClase(clase) {
                 console.log('Iniciando generación de QR para clase:', clase);
+                
+                // Corregir el formateo de fecha para el QR
+                const fecha = clase.fecha;
+                const year = fecha.getFullYear();
+                const month = String(fecha.getMonth() + 1).padStart(2, '0');
+                const day = String(fecha.getDate()).padStart(2, '0');
+                const fechaFormateada = `${year}-${month}-${day}`;
                 
                 // Crear los datos del QR con información de la clase
                 const datosQR = {
@@ -901,7 +1017,7 @@
                     id: clase.id,
                     nombre: clase.nombre,
                     materia: clase.materia.nombre,
-                    fecha: clase.fecha.toISOString().split('T')[0],
+                    fecha: fechaFormateada,
                     horaInicio: clase.horaInicio,
                     horaFin: clase.horaFin,
                     timestamp: new Date().toISOString()
@@ -1090,6 +1206,17 @@
                         document.body.removeChild(notificacion);
                     }, 300);
                 }, 3000);
+            }
+
+            validarHorarios(horaInicio, horaFin) {
+                const [horaIni, minutoIni] = horaInicio.split(':').map(Number);
+                const [horaFinal, minutoFinal] = horaFin.split(':').map(Number);
+
+                const minutosInicio = horaIni * 60 + minutoIni;
+                const minutosFin = horaFinal * 60 + minutoFinal;
+
+                // La hora de fin debe ser mayor que la hora de inicio
+                return minutosFin > minutosInicio;
             }
         }
 

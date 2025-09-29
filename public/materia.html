@@ -436,62 +436,10 @@
                 <form id="materia-form">
                     <div class="form-group">
                         <label for="nombre">
-                            <i class="fas fa-book"></i> Nombre de la Materia *
+                            <i class="fas fa-book"></i> Nombre de la Materia 
                         </label>
                         <input type="text" id="nombre" name="nombre" required 
                                placeholder="Ej: Matemáticas, Historia, Ciencias">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="codigo">
-                            <i class="fas fa-hashtag"></i> Código de la Materia *
-                        </label>
-                        <input type="text" id="codigo" name="codigo" required 
-                               placeholder="Ej: MAT001, HIS001, CIE001">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="descripcion">
-                            <i class="fas fa-align-left"></i> Descripción
-                        </label>
-                        <textarea id="descripcion" name="descripcion" 
-                                  placeholder="Descripción opcional de la materia..."></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="creditos">
-                            <i class="fas fa-star"></i> Créditos
-                        </label>
-                        <input type="number" id="creditos" name="creditos" min="1" max="10" 
-                               placeholder="Número de créditos (1-10)">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="grupo">
-                            <i class="fas fa-users"></i> Grupo Asignado *
-                        </label>
-                        <select id="grupo" name="grupoId" required>
-                            <option value="">Seleccione un grupo...</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="semestre">
-                            <i class="fas fa-calendar-alt"></i> Semestre
-                        </label>
-                        <select id="semestre" name="semestre">
-                            <option value="">Seleccione semestre...</option>
-                            <option value="1">Primer Semestre</option>
-                            <option value="2">Segundo Semestre</option>
-                            <option value="3">Tercer Semestre</option>
-                            <option value="4">Cuarto Semestre</option>
-                            <option value="5">Quinto Semestre</option>
-                            <option value="6">Sexto Semestre</option>
-                            <option value="7">Séptimo Semestre</option>
-                            <option value="8">Octavo Semestre</option>
-                            <option value="9">Noveno Semestre</option>
-                            <option value="10">Décimo Semestre</option>
-                        </select>
                     </div>
 
                     <div class="form-buttons">
@@ -515,15 +463,10 @@
                         <h3 id="total-materias">0</h3>
                         <p>Total Materias</p>
                     </div>
-                    <div class="stat-card">
-                        <i class="fas fa-users"></i>
-                        <h3 id="total-grupos">0</h3>
-                        <p>Grupos Activos</p>
-                    </div>
                 </div>
 
                 <div class="search-container">
-                    <input type="text" id="buscar" placeholder="Buscar materias por nombre o código...">
+                    <input type="text" id="buscar" placeholder="Buscar materias por nombre...">
                     <button type="button" id="buscar-btn" class="btn btn-primary">
                         <i class="fas fa-search"></i> Buscar
                     </button>
@@ -551,10 +494,9 @@
         class MateriaManager {
             constructor() {
                 this.materias = [];
-                this.grupos = [];
                 this.materiaEditando = null;
                 this.initializeEventListeners();
-                this.cargarDatos();
+                this.cargarMaterias();
             }
 
             initializeEventListeners() {
@@ -566,56 +508,6 @@
                 document.getElementById('buscar-btn').addEventListener('click', () => this.buscarMaterias());
                 document.getElementById('buscar').addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') this.buscarMaterias();
-                });
-
-                // Auto-generar código basado en el nombre
-                document.getElementById('nombre').addEventListener('input', (e) => this.autoGenerarCodigo(e.target.value));
-            }
-
-            async cargarDatos() {
-                await Promise.all([
-                    this.cargarGrupos(),
-                    this.cargarMaterias()
-                ]);
-                this.actualizarEstadisticas();
-            }
-
-            async cargarGrupos() {
-                try {
-                    const response = await fetch('/api/grupos');
-                    if (response.ok) {
-                        const result = await response.json();
-                        this.grupos = result.exito ? result.datos : [];
-                    } else {
-                        this.grupos = [];
-                    }
-                } catch (error) {
-                    console.error('Error al cargar grupos:', error);
-                    this.grupos = [];
-                }
-
-                // Si no hay grupos en la API, usar datos mock
-                if (this.grupos.length === 0) {
-                    this.grupos = [
-                        { id: 1, nombre: 'Grupo A - 10°' },
-                        { id: 2, nombre: 'Grupo B - 10°' },
-                        { id: 3, nombre: 'Grupo A - 11°' },
-                        { id: 4, nombre: 'Grupo B - 11°' }
-                    ];
-                }
-
-                this.actualizarSelectGrupos();
-            }
-
-            actualizarSelectGrupos() {
-                const select = document.getElementById('grupo');
-                select.innerHTML = '<option value="">Seleccione un grupo...</option>';
-                
-                this.grupos.forEach(grupo => {
-                    const option = document.createElement('option');
-                    option.value = grupo.id;
-                    option.textContent = grupo.nombre;
-                    select.appendChild(option);
                 });
             }
 
@@ -640,34 +532,18 @@
                     this.materias = [
                         {
                             id: 1,
-                            nombre: 'Matemáticas',
-                            codigo: 'MAT001',
-                            descripcion: 'Matemáticas básicas y avanzadas',
-                            creditos: 4,
-                            grupoId: 1,
-                            semestre: '10'
+                            nombre: 'Matemáticas'
                         },
                         {
                             id: 2,
-                            nombre: 'Historia',
-                            codigo: 'HIS001',
-                            descripcion: 'Historia universal y nacional',
-                            creditos: 3,
-                            grupoId: 2,
-                            semestre: '10'
+                            nombre: 'Historia'
                         }
                     ];
                 }
 
                 this.mostrarCargando(false);
                 this.renderizarMaterias();
-            }
-
-            autoGenerarCodigo(nombre) {
-                if (!nombre || nombre.length < 3) return;
-                
-                const codigo = nombre.substring(0, 3).toUpperCase() + '001';
-                document.getElementById('codigo').value = codigo;
+                this.actualizarEstadisticas();
             }
 
             async guardarMateria(e) {
@@ -675,12 +551,7 @@
                 
                 const formData = new FormData(e.target);
                 const materia = {
-                    nombre: formData.get('nombre').trim(),
-                    codigo: formData.get('codigo').trim(),
-                    descripcion: formData.get('descripcion').trim(),
-                    creditos: parseInt(formData.get('creditos')) || null,
-                    grupoId: parseInt(formData.get('grupoId')),
-                    semestre: formData.get('semestre')
+                    nombre: formData.get('nombre').trim()
                 };
 
                 // Validaciones
@@ -743,24 +614,14 @@
                     return false;
                 }
 
-                if (!materia.codigo) {
-                    this.mostrarAlerta('El código de la materia es requerido', 'danger');
-                    return false;
-                }
-
-                if (!materia.grupoId) {
-                    this.mostrarAlerta('Debe seleccionar un grupo', 'danger');
-                    return false;
-                }
-
-                // Verificar código único
-                const codigoExistente = this.materias.find(m => 
-                    m.codigo.toLowerCase() === materia.codigo.toLowerCase() && 
+                // Verificar nombre único
+                const nombreExistente = this.materias.find(m => 
+                    m.nombre.toLowerCase() === materia.nombre.toLowerCase() && 
                     (!this.materiaEditando || m.id !== this.materiaEditando.id)
                 );
                 
-                if (codigoExistente) {
-                    this.mostrarAlerta('Ya existe una materia con ese código', 'danger');
+                if (nombreExistente) {
+                    this.mostrarAlerta('Ya existe una materia con ese nombre', 'danger');
                     return false;
                 }
 
@@ -782,11 +643,6 @@
                 
                 // Llenar formulario
                 document.getElementById('nombre').value = materia.nombre;
-                document.getElementById('codigo').value = materia.codigo;
-                document.getElementById('descripcion').value = materia.descripcion || '';
-                document.getElementById('creditos').value = materia.creditos || '';
-                document.getElementById('grupo').value = materia.grupoId;
-                document.getElementById('semestre').value = materia.semestre || '';
                 
                 document.getElementById('guardar-btn').innerHTML = '<i class="fas fa-edit"></i> Actualizar Materia';
                 
@@ -822,8 +678,7 @@
             buscarMaterias() {
                 const termino = document.getElementById('buscar').value.toLowerCase();
                 const materiasFiltradas = this.materias.filter(materia =>
-                    materia.nombre.toLowerCase().includes(termino) ||
-                    materia.codigo.toLowerCase().includes(termino)
+                    materia.nombre.toLowerCase().includes(termino)
                 );
                 this.renderizarMaterias(materiasFiltradas);
             }
@@ -841,15 +696,11 @@
                 document.getElementById('empty-state').style.display = 'none';
                 
                 container.innerHTML = materias.map(materia => {
-                    const grupo = this.grupos.find(g => g.id === materia.grupoId);
-                    const nombreGrupo = grupo ? grupo.nombre : 'Sin grupo';
-                    
                     return `
                         <div class="materia-card">
                             <div class="materia-header">
                                 <div class="materia-info">
                                     <h3>${materia.nombre}</h3>
-                                    <p>Código: ${materia.codigo}</p>
                                 </div>
                                 <div class="materia-actions">
                                     <button class="btn btn-warning" onclick="materiaManager.editarMateria(${materia.id})">
@@ -860,32 +711,6 @@
                                     </button>
                                 </div>
                             </div>
-                            
-                            <div class="materia-details">
-                                <div class="detail-item">
-                                    <i class="fas fa-users"></i>
-                                    <span>${nombreGrupo}</span>
-                                </div>
-                                ${materia.creditos ? `
-                                    <div class="detail-item">
-                                        <i class="fas fa-star"></i>
-                                        <span>${materia.creditos} créditos</span>
-                                    </div>
-                                ` : ''}
-                                ${materia.semestre ? `
-                                    <div class="detail-item">
-                                        <i class="fas fa-calendar-alt"></i>
-                                        <span>${materia.semestre}° Semestre</span>
-                                    </div>
-                                ` : ''}
-                            </div>
-                            
-                            ${materia.descripcion ? `
-                                <div class="detail-item">
-                                    <i class="fas fa-align-left"></i>
-                                    <span>${materia.descripcion}</span>
-                                </div>
-                            ` : ''}
                         </div>
                     `;
                 }).join('');
@@ -893,7 +718,6 @@
 
             actualizarEstadisticas() {
                 document.getElementById('total-materias').textContent = this.materias.length;
-                document.getElementById('total-grupos').textContent = this.grupos.length;
             }
 
             mostrarCargando(mostrar) {
