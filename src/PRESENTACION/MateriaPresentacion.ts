@@ -1,5 +1,5 @@
-import { IMateriaDato } from "../../DATOS/infrastructure/IMateriaDato";
-import { Materia } from "../../DATOS/Materia";
+import { IMateriaDato } from "../DATOS/infrastructure/IMateriaDato";
+import { Materia } from "../DATOS/Materia";
 
 
 export class MateriaPresentacion {
