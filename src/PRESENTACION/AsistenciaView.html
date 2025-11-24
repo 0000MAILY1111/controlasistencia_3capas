@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencia - QR Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: var(--dark-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .main-content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .scanner-section {
+            text-align: center;
+        }
+
+        .scanner-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            border: 3px solid var(--primary-color);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .scanner-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .attendance-list {
+            background: var(--light-color);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .attendance-list h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .attendance-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .student-details h3 {
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .student-details p {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .attendance-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-present {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-absent {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .status-late {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--light-color);
+        }
+
+        .stat-card {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.present i { color: var(--success-color); }
+        .stat-card.absent i { color: var(--danger-color); }
+        .stat-card.late i { color: var(--warning-color); }
+        .stat-card.total i { color: var(--primary-color); }
+
+        .stat-card h3 {
+            color: var(--dark-color);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 20px;
+            }
+
+            .nav-bar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .scanner-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 200px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-qrcode"></i> Control de Asistencia</h1>
+            <p>Escanea códigos QR para registrar la asistencia de estudiantes</p>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/"><i class="fas fa-home"></i> Inicio</a>
+            <div>
+                <a href="/clases"><i class="fas fa-chalkboard-teacher"></i> Clases</a>
+                <a href="/users"><i class="fas fa-users"></i> Estudiantes</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="scanner-section">
+                <h2><i class="fas fa-camera"></i> Escáner QR</h2>
+                <div id="reader"></div>
+                <div id="result" class="alert"></div>
+                
+                <div class="scanner-controls">
+                    <button id="start-btn" class="btn btn-success">
+                        <i class="fas fa-play"></i> Iniciar Escáner
+                    </button>
+                    <button id="stop-btn" class="btn btn-danger" style="display: none;">
+                        <i class="fas fa-stop"></i> Detener Escáner
+                    </button>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3>Registro Manual</h3>
+                    <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: center;">
+                        <input type="text" id="manual-code" placeholder="Código del estudiante" 
+                               style="padding: 10px; border: 2px solid #ddd; border-radius: 5px; width: 200px;">
+                        <button id="manual-btn" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Registrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="attendance-list">
+                <h2><i class="fas fa-list"></i> Lista de Asistencia</h2>
+                <div id="attendance-container">
+                    <div class="attendance-item">
+                        <div class="student-info">
+                            <div class="student-avatar">JD</div>
+                            <div class="student-details">
+                                <h3>Juan Pérez</h3>
+                                <p>Código: EST001 • 09:15 AM</p>
+                            </div>
+                        </div>
+                        <div class="attendance-status">
+                            <span class="status-badge status-present">Presente</span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="student-info">
+                            <div class="student-avatar">MG</div>
+                            <div class="student-details">
+                                <h3>María González</h3>
+                                <p>Código: EST002 • 09:22 AM</p>
+                            </div>
+                        </div>
+                        <div class="attendance-status">
+                            <span class="status-badge status-late">Tardía</span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-item">
+                        <div class="student-info">
+                            <div class="student-avatar">CR</div>
+                            <div class="student-details">
+                                <h3>Carlos Rodríguez</h3>
+                                <p>Código: EST003 • 09:10 AM</p>
+                            </div>
+                        </div>
+                        <div class="attendance-status">
+                            <span class="status-badge status-present">Presente</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card present">
+                <i class="fas fa-user-check"></i>
+                <h3 id="present-count">2</h3>
+                <p>Presentes</p>
+            </div>
+            <div class="stat-card late">
+                <i class="fas fa-user-clock"></i>
+                <h3 id="late-count">1</h3>
+                <p>Tardías</p>
+            </div>
+            <div class="stat-card absent">
+                <i class="fas fa-user-times"></i>
+                <h3 id="absent-count">0</h3>
+                <p>Ausentes</p>
+            </div>
+            <div class="stat-card total">
+                <i class="fas fa-users"></i>
+                <h3 id="total-count">3</h3>
+                <p>Total</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        class AsistenciaManager {
+            constructor() {
+                this.scanner = null;
+                this.isScanning = false;
+                this.attendanceList = [];
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('start-btn').addEventListener('click', () => this.startScanner());
+                document.getElementById('stop-btn').addEventListener('click', () => this.stopScanner());
+                document.getElementById('manual-btn').addEventListener('click', () => this.registerManual());
+                document.getElementById('manual-code').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.registerManual();
+                });
+            }
+
+            async startScanner() {
+                try {
+                    const startBtn = document.getElementById('start-btn');
+                    const stopBtn = document.getElementById('stop-btn');
+                    
+                    this.scanner = new Html5QrcodeScanner("reader", {
+                        qrbox: {
+                            width: 250,
+                            height: 250,
+                        },
+                        fps: 20,
+                    });
+
+                    this.scanner.render(
+                        (decodedText, decodedResult) => this.onScanSuccess(decodedText, decodedResult),
+                        (error) => console.log(`Scan error: ${error}`)
+                    );
+
+                    this.isScanning = true;
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'inline-flex';
+                    
+                    this.showAlert('Escáner iniciado correctamente', 'success');
+                } catch (error) {
+                    console.error('Error starting scanner:', error);
+                    this.showAlert('Error al iniciar el escáner', 'danger');
+                }
+            }
+
+            stopScanner() {
+                if (this.scanner) {
+                    this.scanner.clear();
+                    this.scanner = null;
+                }
+
+                const startBtn = document.getElementById('start-btn');
+                const stopBtn = document.getElementById('stop-btn');
+                
+                this.isScanning = false;
+                startBtn.style.display = 'inline-flex';
+                stopBtn.style.display = 'none';
+                
+                this.showAlert('Escáner detenido', 'success');
+            }
+
+            onScanSuccess(decodedText, decodedResult) {
+                console.log(`Código escaneado: ${decodedText}`);
+                this.registerAttendance(decodedText);
+                this.showAlert(`Estudiante registrado: ${decodedText}`, 'success');
+            }
+
+            registerManual() {
+                const codeInput = document.getElementById('manual-code');
+                const code = codeInput.value.trim();
+                
+                if (code) {
+                    this.registerAttendance(code);
+                    codeInput.value = '';
+                    this.showAlert(`Estudiante registrado manualmente: ${code}`, 'success');
+                } else {
+                    this.showAlert('Por favor ingresa un código válido', 'danger');
+                }
+            }
+
+            registerAttendance(studentCode) {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('es-ES', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                // Determinar estado (presente, tardía, ausente)
+                const status = this.determineStatus(now);
+
+                const attendance = {
+                    code: studentCode,
+                    time: timeString,
+                    timestamp: now,
+                    status: status,
+                    name: this.getStudentName(studentCode) // Mock function
+                };
+
+                this.attendanceList.push(attendance);
+                this.updateAttendanceDisplay();
+                this.updateStats();
+                
+                // Enviar al servidor
+                this.sendAttendanceToServer(attendance);
+            }
+
+            determineStatus(time) {
+                const hour = time.getHours();
+                const minute = time.getMinutes();
+                const totalMinutes = hour * 60 + minute;
+                const classStart = 9 * 60; // 9:00 AM
+                const lateThreshold = classStart + 15; // 9:15 AM
+
+                if (totalMinutes <= classStart) {
+                    return 'present';
+                } else if (totalMinutes <= lateThreshold) {
+                    return 'late';
+                } else {
+                    return 'absent';
+                }
+            }
+
+            getStudentName(code) {
+                const students = {
+                    'EST001': 'Juan Pérez',
+                    'EST002': 'María González',
+                    'EST003': 'Carlos Rodríguez',
+                    'EST004': 'Ana López',
+                    'EST005': 'Luis Martínez'
+                };
+                return students[code] || `Estudiante ${code}`;
+            }
+
+            updateAttendanceDisplay() {
+                const container = document.getElementById('attendance-container');
+                container.innerHTML = '';
+
+                this.attendanceList.forEach(attendance => {
+                    const item = document.createElement('div');
+                    item.className = 'attendance-item';
+                    
+                    const initials = attendance.name.split(' ').map(n => n[0]).join('');
+                    const statusClass = `status-${attendance.status}`;
+                    const statusText = {
+                        'present': 'Presente',
+                        'late': 'Tardía',
+                        'absent': 'Ausente'
+                    }[attendance.status];
+
+                    item.innerHTML = `
+                        <div class="student-info">
+                            <div class="student-avatar">${initials}</div>
+                            <div class="student-details">
+                                <h3>${attendance.name}</h3>
+                                <p>Código: ${attendance.code} • ${attendance.time}</p>
+                            </div>
+                        </div>
+                        <div class="attendance-status">
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    `;
+
+                    container.appendChild(item);
+                });
+            }
+
+            updateStats() {
+                const present = this.attendanceList.filter(a => a.status === 'present').length;
+                const late = this.attendanceList.filter(a => a.status === 'late').length;
+                const absent = this.attendanceList.filter(a => a.status === 'absent').length;
+                const total = this.attendanceList.length;
+
+                document.getElementById('present-count').textContent = present;
+                document.getElementById('late-count').textContent = late;
+                document.getElementById('absent-count').textContent = absent;
+                document.getElementById('total-count').textContent = total;
+            }
+
+            async sendAttendanceToServer(attendance) {
+                try {
+                    const response = await fetch('/api/asistencia', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(attendance)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Error al enviar asistencia al servidor');
+                    }
+                } catch (error) {
+                    console.error('Error sending attendance:', error);
+                    this.showAlert('Error al guardar en el servidor', 'danger');
+                }
+            }
+
+            showAlert(message, type) {
+                const alertDiv = document.getElementById('result');
+                alertDiv.className = `alert alert-${type}`;
+                alertDiv.textContent = message;
+                alertDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    alertDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new AsistenciaManager();
+        });
+    </script>
+</body>
+</html>

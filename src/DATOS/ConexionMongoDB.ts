@@ -12,28 +12,26 @@ export class ConexionMongoDB {
                 const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/control_asistencia';
                 
                 await mongoose.connect(mongoUri, {
-                    // Opciones de conexión recomendadas
                 });
 
                 this.instancia = mongoose.connection;
                 
-                console.log('✅ Conexión exitosa a MongoDB');
+                console.log(' Conexión exitosa a MongoDB');
                 
-                // Eventos de conexión
                 this.instancia.on('error', (error) => {
-                    console.error('❌ Error de conexión a MongoDB:', error);
+                    console.error(' Error de conexión a MongoDB:', error);
                 });
 
                 this.instancia.on('disconnected', () => {
-                    console.log('⚠️ Desconectado de MongoDB');
+                    console.log(' Desconectado de MongoDB');
                 });
 
                 this.instancia.on('reconnected', () => {
-                    console.log('🔄 Reconectado a MongoDB');
+                    console.log(' Reconectado a MongoDB');
                 });
 
             } catch (error) {
-                console.error('❌ Error al conectar a MongoDB:', error);
+                console.error(' Error al conectar a MongoDB:', error);
                 throw error;
             }
         }

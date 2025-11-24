@@ -15,4 +15,10 @@ export class Grupo {
         this.descripcion = descripcion;
         this.sigla = sigla;
     }
+
+    //METODO PARA OBTENER LA ASISTENCIA LA SIGLA 
+    public asistenciaSigla(): string {
+        return `Grupo: ${this.nombre} | Sigla: ${this.sigla}`;
+    }
+
 }

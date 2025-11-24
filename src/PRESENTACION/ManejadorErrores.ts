@@ -4,7 +4,6 @@ export class ManejadorErrores {
     public static manejarError(error: Error, req: Request, res: Response, next: NextFunction): void {
         console.error('Error:', error);
 
-        // Determinar tipo de error y enviar respuesta apropiada
         if (error.name === 'ValidationError') {
             res.status(400).json({
                 error: 'Error de validación',
@@ -21,7 +20,6 @@ export class ManejadorErrores {
             return;
         }
 
-        // Error por defecto
         res.status(500).json({
             error: 'Error interno del servidor',
             mensaje: 'Ha ocurrido un error inesperado'

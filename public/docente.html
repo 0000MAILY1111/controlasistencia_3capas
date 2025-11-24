@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Docentes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: var(--dark-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .main-content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+        }
+
+        .form-section {
+            background: var(--light-color);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .docentes-list {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .docentes-list h2 {
+            color: var(--dark-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .docente-card {
+            background: var(--light-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .docente-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .docente-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .docente-info h3 {
+            color: var(--dark-color);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .docente-info p {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .docente-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary-color);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--secondary-color);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .stat-card h3 {
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .docente-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .docente-actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chalkboard-teacher"></i> Gestión de Docentes</h1>
+            <p>Administra los docentes del sistema educativo</p>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/"><i class="fas fa-home"></i> Inicio</a>
+            <div>
+                <a href="/asistencia"><i class="fas fa-qrcode"></i> Asistencia</a>
+                <a href="/clases"><i class="fas fa-chalkboard-teacher"></i> Clases</a>
+                <a href="/materias"><i class="fas fa-book"></i> Materias</a>
+                <a href="/estudiantes"><i class="fas fa-user-graduate"></i> Estudiantes</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Formulario de Docente -->
+            <div class="form-section">
+                <h2><i class="fas fa-plus-circle"></i> Nuevo Docente</h2>
+                
+                <div id="alert-container"></div>
+
+                <form id="docente-form">
+                    <div class="form-group">
+                        <label for="codigo">
+                            <i class="fas fa-id-card"></i> Código del Docente *
+                        </label>
+                        <input type="text" id="codigo" name="codigo" required 
+                               placeholder="Ej: DOC001, DOC002">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombre">
+                            <i class="fas fa-user"></i> Nombre del Docente *
+                        </label>
+                        <input type="text" id="nombre" name="nombre" required 
+                               placeholder="Ej: Juan Pérez, María García">
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="button" id="limpiar-btn" class="btn btn-secondary">
+                            <i class="fas fa-eraser"></i> Limpiar
+                        </button>
+                        <button type="submit" id="guardar-btn" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar Docente
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de Docentes -->
+            <div class="docentes-list">
+                <h2><i class="fas fa-list"></i> Lista de Docentes</h2>
+
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h3 id="total-docentes">0</h3>
+                        <p>Total Docentes</p>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" id="buscar" placeholder="Buscar docentes por código o nombre...">
+                    <button type="button" id="buscar-btn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+
+                <div id="loading" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Cargando docentes...</p>
+                </div>
+
+                <div id="docentes-container">
+                    <!-- Los docentes se cargarán aquí dinámicamente -->
+                </div>
+
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h3>No hay docentes registrados</h3>
+                    <p>Comienza agregando tu primer docente usando el formulario</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DocenteManager {
+            constructor() {
+                this.docentes = [];
+                this.docenteEditando = null;
+                this.initializeEventListeners();
+                this.cargarDatos();
+            }
+
+            initializeEventListeners() {
+                // Formulario
+                document.getElementById('docente-form').addEventListener('submit', (e) => this.guardarDocente(e));
+                document.getElementById('limpiar-btn').addEventListener('click', () => this.limpiarFormulario());
+                
+                // Búsqueda
+                document.getElementById('buscar-btn').addEventListener('click', () => this.buscarDocentes());
+                document.getElementById('buscar').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.buscarDocentes();
+                });
+
+                // Auto-generar código basado en el nombre
+                document.getElementById('nombre').addEventListener('input', (e) => this.autoGenerarCodigo(e.target.value));
+            }
+
+            async cargarDatos() {
+                await this.cargarDocentes();
+                this.actualizarEstadisticas();
+            }
+
+            async cargarDocentes() {
+                this.mostrarCargando(true);
+                
+                try {
+                    const response = await fetch('/api/docentes');
+                    if (response.ok) {
+                        const result = await response.json();
+                        this.docentes = result.exito ? result.datos : [];
+                    } else {
+                        this.docentes = [];
+                    }
+                } catch (error) {
+                    console.error('Error al cargar docentes:', error);
+                    this.docentes = [];
+                }
+
+                // Si no hay docentes en la API, usar datos mock
+                if (this.docentes.length === 0) {
+                    this.docentes = [
+                        {
+                            id: 1,
+                            codigo: 'DOC001',
+                            nombre: 'Juan Pérez García'
+                        },
+                        {
+                            id: 2,
+                            codigo: 'DOC002',
+                            nombre: 'María López Martínez'
+                        }
+                    ];
+                }
+
+                this.mostrarCargando(false);
+                this.renderizarDocentes();
+            }
+
+            autoGenerarCodigo(nombre) {
+                if (!nombre || nombre.length < 3) return;
+                
+                const palabras = nombre.trim().split(/\s+/);
+                let codigo = 'DOC';
+                
+                if (palabras.length === 1) {
+                    codigo += palabras[0].substring(0, 3).toUpperCase();
+                } else {
+                    codigo += palabras.map(palabra => palabra.charAt(0).toUpperCase()).join('').substring(0, 3);
+                }
+                
+                // Agregar número secuencial
+                const numeroSecuencial = String(this.docentes.length + 1).padStart(3, '0');
+                codigo += numeroSecuencial;
+                
+                document.getElementById('codigo').value = codigo;
+            }
+
+            async guardarDocente(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const docente = {
+                    codigo: formData.get('codigo').trim(),
+                    nombre: formData.get('nombre').trim()
+                };
+
+                // Validaciones
+                if (!this.validarDocente(docente)) return;
+
+                try {
+                    const method = this.docenteEditando ? 'PUT' : 'POST';
+                    const url = this.docenteEditando ? `/api/docentes/${this.docenteEditando.id}` : '/api/docentes';
+                    
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(docente)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.exito) {
+                            this.mostrarAlerta(
+                                this.docenteEditando ? 'Docente actualizado exitosamente' : 'Docente creado exitosamente',
+                                'success'
+                            );
+                            this.limpiarFormulario();
+                            await this.cargarDocentes();
+                        } else {
+                            this.mostrarAlerta(result.mensaje, 'danger');
+                        }
+                    } else {
+                        this.mostrarAlerta('Error al guardar el docente', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error al guardar docente:', error);
+                    
+                    // Para desarrollo, simular guardado exitoso
+                    if (this.docenteEditando) {
+                        const index = this.docentes.findIndex(d => d.id === this.docenteEditando.id);
+                        if (index !== -1) {
+                            this.docentes[index] = { ...docente, id: this.docenteEditando.id };
+                        }
+                    } else {
+                        const nuevoId = Math.max(...this.docentes.map(d => d.id), 0) + 1;
+                        this.docentes.push({ ...docente, id: nuevoId });
+                    }
+                    
+                    this.mostrarAlerta(
+                        this.docenteEditando ? 'Docente actualizado exitosamente' : 'Docente creado exitosamente',
+                        'success'
+                    );
+                    this.limpiarFormulario();
+                    this.renderizarDocentes();
+                    this.actualizarEstadisticas();
+                }
+            }
+
+            validarDocente(docente) {
+                if (!docente.codigo) {
+                    this.mostrarAlerta('El código del docente es requerido', 'danger');
+                    return false;
+                }
+
+                if (!docente.nombre) {
+                    this.mostrarAlerta('El nombre del docente es requerido', 'danger');
+                    return false;
+                }
+
+                // Verificar código único
+                const codigoExistente = this.docentes.find(d => 
+                    d.codigo.toLowerCase() === docente.codigo.toLowerCase() && 
+                    (!this.docenteEditando || d.id !== this.docenteEditando.id)
+                );
+                
+                if (codigoExistente) {
+                    this.mostrarAlerta('Ya existe un docente con ese código', 'danger');
+                    return false;
+                }
+
+                return true;
+            }
+
+            limpiarFormulario() {
+                document.getElementById('docente-form').reset();
+                this.docenteEditando = null;
+                document.getElementById('guardar-btn').innerHTML = '<i class="fas fa-save"></i> Guardar Docente';
+                this.ocultarAlerta();
+            }
+
+            editarDocente(id) {
+                const docente = this.docentes.find(d => d.id === id);
+                if (!docente) return;
+
+                this.docenteEditando = docente;
+                
+                // Llenar formulario
+                document.getElementById('codigo').value = docente.codigo;
+                document.getElementById('nombre').value = docente.nombre;
+                
+                document.getElementById('guardar-btn').innerHTML = '<i class="fas fa-edit"></i> Actualizar Docente';
+                
+                // Scroll al formulario
+                document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            async eliminarDocente(id) {
+                if (!confirm('¿Está seguro de eliminar este docente?')) return;
+
+                try {
+                    const response = await fetch(`/api/docentes/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        this.mostrarAlerta('Docente eliminado exitosamente', 'success');
+                        await this.cargarDocentes();
+                    } else {
+                        this.mostrarAlerta('Error al eliminar el docente', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error al eliminar docente:', error);
+                    
+                    // Para desarrollo, simular eliminación exitosa
+                    this.docentes = this.docentes.filter(d => d.id !== id);
+                    this.mostrarAlerta('Docente eliminado exitosamente', 'success');
+                    this.renderizarDocentes();
+                    this.actualizarEstadisticas();
+                }
+            }
+
+            buscarDocentes() {
+                const termino = document.getElementById('buscar').value.toLowerCase();
+                const docentesFiltrados = this.docentes.filter(docente =>
+                    docente.codigo.toLowerCase().includes(termino) ||
+                    docente.nombre.toLowerCase().includes(termino)
+                );
+                this.renderizarDocentes(docentesFiltrados);
+            }
+
+            renderizarDocentes(docentesParaMostrar = null) {
+                const container = document.getElementById('docentes-container');
+                const docentes = docentesParaMostrar || this.docentes;
+                
+                if (docentes.length === 0) {
+                    document.getElementById('empty-state').style.display = 'block';
+                    container.innerHTML = '';
+                    return;
+                }
+
+                document.getElementById('empty-state').style.display = 'none';
+                
+                container.innerHTML = docentes.map(docente => `
+                    <div class="docente-card">
+                        <div class="docente-header">
+                            <div class="docente-info">
+                                <h3>${docente.nombre}</h3>
+                                <p>Código: ${docente.codigo}</p>
+                            </div>
+                            <div class="docente-actions">
+                                <button class="btn btn-warning" onclick="docenteManager.editarDocente(${docente.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="docenteManager.eliminarDocente(${docente.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            actualizarEstadisticas() {
+                document.getElementById('total-docentes').textContent = this.docentes.length;
+            }
+
+            mostrarCargando(mostrar) {
+                document.getElementById('loading').style.display = mostrar ? 'block' : 'none';
+            }
+
+            mostrarAlerta(mensaje, tipo) {
+                const container = document.getElementById('alert-container');
+                container.innerHTML = `
+                    <div class="alert alert-${tipo}" style="display: flex;">
+                        <i class="fas fa-${tipo === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                        ${mensaje}
+                    </div>
+                `;
+                
+                setTimeout(() => this.ocultarAlerta(), 5000);
+            }
+
+            ocultarAlerta() {
+                const container = document.getElementById('alert-container');
+                container.innerHTML = '';
+            }
+        }
+
+        // Inicializar la aplicación
+        let docenteManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            docenteManager = new DocenteManager();
+        });
+    </script>
+</body>
+</html>

@@ -9,4 +9,9 @@ export class Materia {
         this.id = id;
         this.nombre = nombre;
     }
+
+    ///Metodo para obtener la AsistenciaDocente 
+    public asistenciaDocente(): string {
+        return `Materia: ${this.nombre} (ID: ${this.id})`;
+    }
 }

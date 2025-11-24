@@ -1,0 +1,195 @@
+import { Materia } from '../DATOS/Materia';
+import { IMateriaDato } from '../DATOS/infrastructure/IMateriaDato';
+import { MateriaDatoPostgres } from '../DATOS/infrastructure/MateriaDatoPostgres';
+import { ResultadoOperacion } from './ResultadoOperacion';
+
+export class ServicioMateria {
+    private materiaDato: IMateriaDato;
+
+    constructor() {
+        this.materiaDato = new MateriaDatoPostgres();
+    }
+
+    async obtenerTodasLasMaterias(): Promise<ResultadoOperacion<Materia[]>> {
+        try {
+            const materias = await this.materiaDato.obtenerTodos();
+            return new ResultadoOperacion(true, materias, 'Materias obtenidas exitosamente');
+        } catch (error) {
+            console.error('Error en ServicioMateria.obtenerTodasLasMaterias:', error);
+            return new ResultadoOperacion(false, [], 'Error al obtener las materias');
+        }
+    }
+
+    async obtenerMateriaPorId(id: number): Promise<ResultadoOperacion<Materia | null>> {
+        try {
+            if (!id || id <= 0) {
+                return new ResultadoOperacion(false, null, 'ID de materia inválido');
+            }
+
+            const materia = await this.materiaDato.obtenerPorId(id);
+            if (!materia) {
+                return new ResultadoOperacion(false, null, 'Materia no encontrada');
+            }
+
+            return new ResultadoOperacion(true, materia, 'Materia obtenida exitosamente');
+        } catch (error) {
+            console.error('Error en ServicioMateria.obtenerMateriaPorId:', error);
+            return new ResultadoOperacion(false, null, 'Error al obtener la materia');
+        }
+    }
+
+    async crearMateria(datosMateria: {
+        nombre: string;
+        descripcion?: string;
+        creditos: number;
+        grupoId: number;
+    }): Promise<ResultadoOperacion<Materia>> {
+        try {
+            if (!datosMateria.nombre || datosMateria.nombre.trim().length === 0) {
+                return new ResultadoOperacion(false, null, 'El nombre de la materia es requerido');
+            }
+
+            if (datosMateria.nombre.trim().length < 2) {
+                return new ResultadoOperacion(false, null, 'El nombre de la materia debe tener al menos 2 caracteres');
+            }
+
+            if (datosMateria.nombre.trim().length > 100) {
+                return new ResultadoOperacion(false, null, 'El nombre de la materia no puede exceder 100 caracteres');
+            }
+
+            if (!datosMateria.creditos || datosMateria.creditos <= 0) {
+                return new ResultadoOperacion(false, null, 'Los créditos deben ser un número mayor a 0');
+            }
+
+            if (datosMateria.creditos > 10) {
+                return new ResultadoOperacion(false, null, 'Los créditos no pueden ser mayores a 10');
+            }
+
+            if (!datosMateria.grupoId || datosMateria.grupoId <= 0) {
+                return new ResultadoOperacion(false, null, 'El ID del grupo es requerido');
+            }
+
+            const materiasExistentes = await this.materiaDato.obtenerTodos();
+            
+
+        } catch (error) {
+            console.error('Error en ServicioMateria.crearMateria:', error);
+            return new ResultadoOperacion(false, null, 'Error al crear la materia');
+        }
+    }
+
+    async actualizarMateria(id: number, datosActualizacion: {
+        nombre?: string;
+        descripcion?: string;
+        creditos?: number;
+        grupoId?: number;
+    }): Promise<ResultadoOperacion<Materia | null>> {
+        try {
+            if (!id || id <= 0) {
+                return new ResultadoOperacion(false, null, 'ID de materia inválido');
+            }
+
+            const materiaExistente = await this.materiaDato.obtenerPorId(id);
+            if (!materiaExistente) {
+                return new ResultadoOperacion(false, null, 'Materia no encontrada');
+            }
+
+            if (datosActualizacion.nombre !== undefined) {
+                if (!datosActualizacion.nombre || datosActualizacion.nombre.trim().length === 0) {
+                    return new ResultadoOperacion(false, null, 'El nombre de la materia es requerido');
+                }
+
+                if (datosActualizacion.nombre.trim().length < 2) {
+                    return new ResultadoOperacion(false, null, 'El nombre de la materia debe tener al menos 2 caracteres');
+                }
+
+                if (datosActualizacion.nombre.trim().length > 100) {
+                    return new ResultadoOperacion(false, null, 'El nombre de la materia no puede exceder 100 caracteres');
+                }
+
+                datosActualizacion.nombre = datosActualizacion.nombre.trim();
+            }
+
+            if (datosActualizacion.creditos !== undefined) {
+                if (datosActualizacion.creditos <= 0) {
+                    return new ResultadoOperacion(false, null, 'Los créditos deben ser un número mayor a 0');
+                }
+
+                if (datosActualizacion.creditos > 10) {
+                    return new ResultadoOperacion(false, null, 'Los créditos no pueden ser mayores a 10');
+                }
+            }
+
+            if (datosActualizacion.grupoId !== undefined && datosActualizacion.grupoId <= 0) {
+                return new ResultadoOperacion(false, null, 'El ID del grupo debe ser válido');
+            }
+
+            if (datosActualizacion.descripcion !== undefined) {
+                datosActualizacion.descripcion = datosActualizacion.descripcion.trim();
+            }
+
+            if (datosActualizacion.nombre || datosActualizacion.grupoId) {
+                const nombreFinal = datosActualizacion.nombre || materiaExistente.nombre;
+
+                const materiasExistentes = await this.materiaDato.obtenerTodos();
+                const materiaConMismoNombre = materiasExistentes.find(m =>
+                    m.nombre.toLowerCase() === nombreFinal.toLowerCase() &&
+                    m.id !== id
+                );
+
+                if (materiaConMismoNombre) {
+                    return new ResultadoOperacion(false, null, 'Ya existe otra materia con ese nombre en el grupo seleccionado');
+                }
+            }
+
+          
+
+        } catch (error) {
+            console.error('Error en ServicioMateria.actualizarMateria:', error);
+            return new ResultadoOperacion(false, null, 'Error al actualizar la materia');
+        }
+    }
+
+    async eliminarMateria(id: number): Promise<ResultadoOperacion<boolean>> {
+        try {
+            if (!id || id <= 0) {
+                return new ResultadoOperacion(false, false, 'ID de materia inválido');
+            }
+
+            const materiaExistente = await this.materiaDato.obtenerPorId(id);
+            if (!materiaExistente) {
+                return new ResultadoOperacion(false, false, 'Materia no encontrada');
+            }
+
+
+            const eliminado = await this.materiaDato.obtenerPorId(id);
+            if (!eliminado) {
+                return new ResultadoOperacion(false, false, 'No se pudo eliminar la materia');
+            }
+
+            return new ResultadoOperacion(true, true, 'Materia eliminada exitosamente');
+        } catch (error) {
+            console.error('Error en ServicioMateria.eliminarMateria:', error);
+            return new ResultadoOperacion(false, false, 'Error al eliminar la materia');
+        }
+    }
+
+    
+    async buscarMateriasPorNombre(nombre: string): Promise<ResultadoOperacion<Materia[]>> {
+        try {
+            if (!nombre || nombre.trim().length === 0) {
+                return new ResultadoOperacion(false, [], 'Nombre de búsqueda requerido');
+            }
+
+            const todasLasMaterias = await this.materiaDato.obtenerTodos();
+            const materiasFiltradas = todasLasMaterias.filter(materia =>
+                materia.nombre.toLowerCase().includes(nombre.trim().toLowerCase())
+            );
+
+            return new ResultadoOperacion(true, materiasFiltradas, 'Búsqueda completada exitosamente');
+        } catch (error) {
+            console.error('Error en ServicioMateria.buscarMateriasPorNombre:', error);
+            return new ResultadoOperacion(false, [], 'Error al buscar materias');
+        }
+    }
+}

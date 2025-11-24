@@ -4,7 +4,7 @@ import { connectDB } from './config/database/db';
 import { corsConfig } from './config/cors';
 import cors from 'cors';
 import path from 'path';
-import { RutasAPI } from './PRESENTACION/routes/RutasAPI';
+import { RutasAPI } from './PRESENTACION/RutasAPI';
 
 dotenv.config(); 
 connectDB(); 

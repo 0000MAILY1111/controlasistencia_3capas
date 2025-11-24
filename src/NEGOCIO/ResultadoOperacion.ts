@@ -40,24 +40,17 @@ export class ResultadoOperacion<T> {
         return new ResultadoOperacion(false, datos, mensaje, codigoError, detallesError);
     }
 
-    /**
-     * Método para verificar si el resultado es exitoso
-     */
+    
     esExitoso(): boolean {
         return this.exito;
     }
 
-    /**
-     * Método para verificar si el resultado es un error
-     */
+   
     esError(): boolean {
         return !this.exito;
     }
 
-    /**
-     * Método para obtener los datos si la operación fue exitosa
-     * Lanza una excepción si la operación falló
-     */
+   
     obtenerDatos(): T {
         if (!this.exito) {
             throw new Error(`No se pueden obtener datos de una operación fallida: ${this.mensaje}`);
